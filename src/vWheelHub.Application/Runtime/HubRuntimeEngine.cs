@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using SimRacingHub.Core;
@@ -68,12 +69,20 @@ namespace SimRacingHub.Application.Runtime
         private int _latestClutch;
 
         private readonly VirtualButtonProcessor _userButtons = new();
+        private readonly ShifterProcessor _shifter = new();
         private readonly DrivingFocusGate _focusGate = new();
         private long _lastUserButtonTicks;
         private bool _validVirtualButtons = true;
+        private bool _validShifter = true;
         private int _latestShiftDown;
 
         private int _latestShiftUp;
+        private long _shiftDownVisualUntilTicks;
+        private long _shiftUpVisualUntilTicks;
+        private int _latestGear;
+        private string _latestGearLabel = "N";
+        private int _latestRangeActive;
+        private int _latestSplitterActive;
 
         private int _consecutiveErrors;
 
@@ -219,10 +228,16 @@ namespace SimRacingHub.Application.Runtime
                 prevMode = _currentProfile?.OutputMode ?? OutputDeviceMode.VJoy;
                 _userButtons.Reset();
                 _tickState.VirtualButtons.Reset();
+                _shifter.Reset();
+                _tickState.Shifter.Reset();
+                Volatile.Write(ref _latestGear, 0);
                 _lastUserButtonTicks = 0;
                 _focusGate.Reset();
                 _tickState.FocusGate.Reset();
-                _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys()) == null;
+                var shifterButtons = profile.GetReservedShifterButtons();
+                _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys(), shifterButtons) == null;
+                _validShifter = ShifterProcessor.Validate(profile, 128, profile.GetReservedNonShifterKeys(),
+                    profile.VirtualButtons.Where(b => b != null).Select(b => b.Button)) == null;
                 if (_output.HasFeeder) _output.UpdateReport(new(16384, 0, 0, default));
                 _currentProfile = profile;
                 _currentContext = context;
@@ -377,10 +392,16 @@ namespace SimRacingHub.Application.Runtime
                 {
                     _userButtons.Reset();
                     _tickState.VirtualButtons.Reset();
+                    _shifter.Reset();
+                    _tickState.Shifter.Reset();
+                    Volatile.Write(ref _latestGear, 0);
                     _lastUserButtonTicks = 0;
                     _focusGate.Reset();
                     _tickState.FocusGate.Reset();
-                    _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys()) == null;
+                    var startShifterButtons = profile.GetReservedShifterButtons();
+                    _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys(), startShifterButtons) == null;
+                    _validShifter = ShifterProcessor.Validate(profile, 128, profile.GetReservedNonShifterKeys(),
+                        profile.VirtualButtons.Where(b => b != null).Select(b => b.Button)) == null;
                     if (_output.HasFeeder) _output.UpdateReport(new(16384, 0, 0, default));
                     _currentProfile = profile;
                     _currentContext = context;
@@ -403,11 +424,20 @@ namespace SimRacingHub.Application.Runtime
                 }
                 catch { LastStartFailureWasOutput = true; throw; }
 
+                int outputButtonCount = _output.TestCapabilities.ButtonCount;
                 string? buttonError = VirtualButtonProcessor.Validate(profile.VirtualButtons,
-                    _output.TestCapabilities.ButtonCount, profile.GetReservedVirtualButtonKeys());
+                    outputButtonCount, profile.GetReservedVirtualButtonKeys(), profile.GetReservedShifterButtons());
                 if (buttonError != null)
                 {
                     _startFailure = new InvalidOperationException(buttonError);
+                    Stop();
+                    return false;
+                }
+                string? shifterError = ShifterProcessor.Validate(profile, outputButtonCount,
+                    profile.GetReservedNonShifterKeys(), profile.VirtualButtons.Where(b => b != null).Select(b => b.Button));
+                if (shifterError != null)
+                {
+                    _startFailure = new InvalidOperationException(shifterError);
                     Stop();
                     return false;
                 }
@@ -635,6 +665,10 @@ namespace SimRacingHub.Application.Runtime
                 Volatile.Write(ref _latestClutch, output.Clutch);
                 Volatile.Write(ref _latestShiftDown, output.ShiftDown ? 1 : 0);
                 Volatile.Write(ref _latestShiftUp, output.ShiftUp ? 1 : 0);
+                Volatile.Write(ref _latestGear, _tickState.Shifter.CurrentGear);
+                Volatile.Write(ref _latestGearLabel, _tickState.Shifter.CurrentGearLabel);
+                Volatile.Write(ref _latestRangeActive, _tickState.Shifter.RangeActive ? 1 : 0);
+                Volatile.Write(ref _latestSplitterActive, _tickState.Shifter.SplitterActive ? 1 : 0);
             }
             _outputCallback?.Invoke(output.Steer, output.Gas, output.Brake);
             AxisUpdated?.Invoke(output.Steer, output.Gas, output.Brake);
@@ -682,6 +716,7 @@ namespace SimRacingHub.Application.Runtime
                 ? (_faultMessage ?? "Fault")
                 : (isRunning ? "Running" : "Stopped");
 
+            long snapshotTicks = Stopwatch.GetTimestamp();
             return new RuntimeSnapshot(
                 IsRunning: isRunning,
                 IsLocked: isLocked,
@@ -695,7 +730,14 @@ namespace SimRacingHub.Application.Runtime
                 ClutchAxis: isRunning ? clutchNorm : 0.0)
             {
                 Inputs = inputs,
-                ControlState = controlState
+                ControlState = controlState,
+                CurrentGear = isRunning ? Volatile.Read(ref _latestGear) : 0,
+                CurrentGearLabel = isRunning ? Volatile.Read(ref _latestGearLabel) : "N",
+                ShifterRangeActive = isRunning && Volatile.Read(ref _latestRangeActive) != 0,
+                ShifterSplitterActive = isRunning && Volatile.Read(ref _latestSplitterActive) != 0,
+                ShiftDown = isRunning && (Volatile.Read(ref _latestShiftDown) != 0 || Volatile.Read(ref _shiftDownVisualUntilTicks) > snapshotTicks),
+                ShiftUp = isRunning && (Volatile.Read(ref _latestShiftUp) != 0 || Volatile.Read(ref _shiftUpVisualUntilTicks) > snapshotTicks),
+                ActiveShifterMode = _currentProfile?.ShifterMode ?? ShifterMode.Sequential
             };
         }
 
@@ -910,14 +952,59 @@ namespace SimRacingHub.Application.Runtime
                 bool allowButtons = !forceNeutral && _validVirtualButtons && profile != null && _cursorLockService.Requested &&
                     !ControlTickRules.EitherDown(_cursorShortcutInputSource, profile.KeyUnlockCursor1, profile.KeyUnlockCursor2) &&
                     _activeIntegration?.Detector?.IsRunning == true && (!profile.PauseControlsOnFocusLoss || _activeIntegration.Detector.IsForeground == true);
+                int outputButtonLimit = _output.TestCapabilities.ButtonCount;
                 var buttons = _userButtons.Process(profile?.VirtualButtons ?? [], _inputSource, allowButtons,
-                    inMenu, elapsed, _output.TestCapabilities.ButtonCount);
-                if (_output.SendWithRecovery(steer, gas, brake, shiftDown, shiftUp, buttons, clutch))
+                    inMenu, elapsed, outputButtonLimit);
+                bool outShiftDown = shiftDown;
+                bool outShiftUp = shiftUp;
+                if (profile != null && _validShifter &&
+                    (profile.ShifterMode != ShifterMode.Sequential || profile.ShiftPulseMinMs > 0 || profile.ShiftDebounceMs > 0))
+                {
+                    bool allowShifter = !forceNeutral && !focusSuspended && !extraFocusSuspended &&
+                        !ControlTickRules.EitherDown(_cursorShortcutInputSource, profile.KeyUnlockCursor1, profile.KeyUnlockCursor2) &&
+                        (_activeIntegration?.Detector == null || _activeIntegration.Detector.IsRunning) &&
+                        (!profile.PauseControlsOnFocusLoss || _activeIntegration?.Detector?.IsForeground != false);
+                    bool rawDown = allowShifter && ControlTickRules.EitherDown(_inputSource, profile.KeyShiftDown1, profile.KeyShiftDown2);
+                    bool rawUp = allowShifter && ControlTickRules.EitherDown(_inputSource, profile.KeyShiftUp1, profile.KeyShiftUp2);
+                    var shifterOut = _shifter.Process(profile, _inputSource, allowShifter, rawDown, rawUp, elapsed, outputButtonLimit);
+                    outShiftDown = shifterOut.ShiftDown;
+                    outShiftUp = shifterOut.ShiftUp;
+                    buttons = new OutputButtons(buttons.Low | shifterOut.GearButtons.Low, buttons.High | shifterOut.GearButtons.High);
+                    Volatile.Write(ref _latestGear, shifterOut.InNeutralGap ? 0 : shifterOut.CurrentGear);
+                    Volatile.Write(ref _latestGearLabel, shifterOut.InNeutralGap ? "N" : shifterOut.CurrentGearLabel);
+                    Volatile.Write(ref _latestRangeActive, shifterOut.RangeActive ? 1 : 0);
+                    Volatile.Write(ref _latestSplitterActive, shifterOut.SplitterActive ? 1 : 0);
+                }
+                else
+                {
+                    Volatile.Write(ref _latestGear, 0);
+                    Volatile.Write(ref _latestGearLabel, "N");
+                    Volatile.Write(ref _latestRangeActive, 0);
+                    Volatile.Write(ref _latestSplitterActive, 0);
+                }
+                if (!forceNeutral)
+                {
+                    long visualHoldTicks = (long)(Stopwatch.Frequency * 0.12);
+                    if (outShiftDown) Volatile.Write(ref _shiftDownVisualUntilTicks, now + visualHoldTicks);
+                    if (outShiftUp) Volatile.Write(ref _shiftUpVisualUntilTicks, now + visualHoldTicks);
+                }
+                else
+                {
+                    Volatile.Write(ref _shiftDownVisualUntilTicks, 0);
+                    Volatile.Write(ref _shiftUpVisualUntilTicks, 0);
+                }
+                if (_output.SendWithRecovery(steer, gas, brake, outShiftDown, outShiftUp, buttons, clutch))
                 {
                     if (_output.LastWriteReacquired)
                     {
                         _userButtons.Reset();
                         _tickState.VirtualButtons.Reset();
+                        _shifter.Reset();
+                        _tickState.Shifter.Reset();
+                        Volatile.Write(ref _latestGear, 0);
+                        Volatile.Write(ref _latestGearLabel, "N");
+                        Volatile.Write(ref _latestRangeActive, 0);
+                        Volatile.Write(ref _latestSplitterActive, 0);
                         _output.UpdateAxesAndButtons(16384, 0, 0, false, false);
                     }
                     return true;
@@ -987,6 +1074,8 @@ namespace SimRacingHub.Application.Runtime
                     _axisState.Reset(-32768.0);
                     _userButtons.Reset();
                     _tickState.VirtualButtons.Reset();
+                    _shifter.Reset();
+                    _tickState.Shifter.Reset();
                 }
                 Volatile.Write(ref _latestSteer, 16384);
                 Volatile.Write(ref _latestGas, 0);
@@ -994,6 +1083,12 @@ namespace SimRacingHub.Application.Runtime
                 Volatile.Write(ref _latestClutch, 0);
                 Volatile.Write(ref _latestShiftDown, 0);
                 Volatile.Write(ref _latestShiftUp, 0);
+                Volatile.Write(ref _shiftDownVisualUntilTicks, 0);
+                Volatile.Write(ref _shiftUpVisualUntilTicks, 0);
+                Volatile.Write(ref _latestGear, 0);
+                Volatile.Write(ref _latestGearLabel, "N");
+                Volatile.Write(ref _latestRangeActive, 0);
+                Volatile.Write(ref _latestSplitterActive, 0);
                 _neutralizeRequested = true;
             }
             catch (Exception ex)

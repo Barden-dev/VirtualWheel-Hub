@@ -9,6 +9,7 @@ namespace SimRacingHub.Application.Runtime
     public partial class TickState
     {
         public VirtualButtonProcessor VirtualButtons { get; } = new();
+        public ShifterProcessor Shifter { get; } = new();
         public DrivingFocusGate FocusGate { get; } = new();
 
         /// <summary>User's requested mouse lock toggle state (true = cursor lock &amp; steering active).</summary>

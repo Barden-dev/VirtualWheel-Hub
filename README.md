@@ -1,7 +1,7 @@
 # 🏎️ VirtualWheel Hub
 
 ---
-[![Version](https://img.shields.io/badge/version-v2.1.0-blue.svg)](https://github.com/Barden-dev/VirtualWheel-Hub)
+[![Version](https://img.shields.io/badge/version-v2.2.0-blue.svg)](https://github.com/Barden-dev/VirtualWheel-Hub)
 [![License](https://img.shields.io/badge/license-All_Rights_Reserved-red.svg)](LICENSE)
 [![Boosty](https://img.shields.io/badge/Support-Boosty-orange.svg?style=flat&logo=boosty)](https://boosty.to/barden_dev)
 [![Discord](https://img.shields.io/badge/Community-Discord-5865F2.svg?style=flat&logo=discord)](https://discord.gg/YQn5eh2vfc)
@@ -47,6 +47,7 @@ It translates real-time mouse movement into ultra-smooth virtual wheel angles an
 * **High-Precision Mouse Steering:** Converts raw mouse movement into virtual joystick output at up to **1000 Hz**, utilizing Windows high-resolution waitable timers and non-blocking accumulated Raw Input deltas.
 * **Keyboard Steering Mode:** Full keyboard-only steering support with configurable ramp-up/ramp-down rates, instant full-lock snap, and a dedicated center-steering key.
 * **Schema V2 dt-Based Pedal Physics:** Frame-rate and polling-rate independent throttle, brake and clutch dynamics calculated via true delta-time physics, with seconds-based segment tuning, bite-point linearity, and Turbo dual-key attack.
+* **Shifter, H-Shifter & Truck Gearbox:** Dedicated **Driving → Shifter** configuration supporting Sequential, direct H-Shifter keys, and Sequential → H-Gate stepping (`R ↔ N ↔ 1–18`), car and truck templates with Range & Splitter modifiers, configurable Neutral gap, automatic virtual button assignment, and a live interactive gate diagram.
 * **Smart In-Menu Controls & Live Status Bar:** In-menu control suspension, auto-unlocking cursor in menus, hold-to-unlock hotkey, automatic game-exit cursor release, and a real-time footer status indicator (including in-menu/driving state and ABS/TC indicators in PRO).
 * **Hierarchical Profile System:** Multi-tiered context profile inheritance (`Game` ➔ `Car Class` ➔ `Car Model`) with real-time undo/redo support (`Ctrl+Z` / `Ctrl+Y`).
 * **Self-Learning Grip Engine (Pro):** Adaptive grip learning continuously learns dry and wet tire grip limits per vehicle.
@@ -61,6 +62,7 @@ It translates real-time mouse movement into ultra-smooth virtual wheel angles an
 | **Mouse Steering & Custom Curves** | ✅ | ✅ |
 | **Keyboard Steering Mode** | ✅ | ✅ |
 | **Schema V2 dt-Based Throttle, Brake & Clutch Dynamics** | ✅ | ✅ |
+| **Shifter, H-Shifter & Truck Gearbox (Range & Splitter)** | ✅ | ✅ |
 | **Synthetic Trail Braking Engine** | ✅ | ✅ |
 | **Universal Profile & Game / Class / Car Profiles** | ✅ | ✅ |
 | **Real-Time Undo & Redo History** | ✅ | ✅ |

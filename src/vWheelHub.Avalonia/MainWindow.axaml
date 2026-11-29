@@ -12,6 +12,7 @@
         xmlns:profilesView="clr-namespace:SimRacingHub.Avalonia.Views.Profiles"
         xmlns:steeringView="clr-namespace:SimRacingHub.Avalonia.Views.Steering"
         xmlns:pedalsView="clr-namespace:SimRacingHub.Avalonia.Views.Pedals"
+        xmlns:shifterView="clr-namespace:SimRacingHub.Avalonia.Views.Shifter"
         xmlns:outputView="clr-namespace:SimRacingHub.Avalonia.Views.Output"
         xmlns:inputDevicesView="clr-namespace:SimRacingHub.Avalonia.Views.InputDevices"
         xmlns:keyBindingsView="clr-namespace:SimRacingHub.Avalonia.Views.KeyBindings"
@@ -247,6 +248,7 @@
                                 <Button Name="AxesThrottle" Classes="hub-section-tab" Classes.active="{Binding IsThrottleAxisSelected}" Content="{DynamicResource Ui_TabGas}" Command="{Binding SelectAxesTabCommand}" CommandParameter="{x:Static shell:AxisControlTab.Throttle}"/>
                                 <Button Name="AxesBrake" Classes="hub-section-tab" Classes.active="{Binding IsBrakeAxisSelected}" Content="{DynamicResource Ui_TabBrake}" Command="{Binding SelectAxesTabCommand}" CommandParameter="{x:Static shell:AxisControlTab.Brake}"/>
                                 <Button Name="AxesClutch" Classes="hub-section-tab" Classes.active="{Binding IsClutchAxisSelected}" Content="{DynamicResource Ui_TabClutch}" Command="{Binding SelectAxesTabCommand}" CommandParameter="{x:Static shell:AxisControlTab.Clutch}"/>
+                                <Button Name="AxesShifter" Classes="hub-section-tab" Classes.active="{Binding IsShifterAxisSelected}" Content="{DynamicResource Ui_TabShifter}" Command="{Binding SelectAxesTabCommand}" CommandParameter="{x:Static shell:AxisControlTab.Shifter}"/>
                             </WrapPanel>
                         </StackPanel>
                         <WrapPanel Name="ApplicationSectionNavigation" IsVisible="{Binding IsApplicationSection}">
@@ -274,6 +276,11 @@
                             <!-- Page: Pedals -->
                             <Panel IsVisible="{Binding CurrentPageId, Converter={StaticResource PageIdMatchConverter}, ConverterParameter={x:Static nav:PageId.Pedals}}">
                                 <pedalsView:PedalsView DataContext="{Binding Pedals}" ShowPageHeader="False" ShowTabHeaders="False" SelectedTabIndex="{ReflectionBinding $parent[Window].DataContext.SelectedPedalTabIndex, Mode=TwoWay}"/>
+                            </Panel>
+
+                            <!-- Page: Shifter -->
+                            <Panel IsVisible="{Binding CurrentPageId, Converter={StaticResource PageIdMatchConverter}, ConverterParameter={x:Static nav:PageId.Shifter}}">
+                                <shifterView:ShifterView Name="TourShifter" DataContext="{Binding Shifter}" />
                             </Panel>
 
                             <!-- Page: TrailBraking -->

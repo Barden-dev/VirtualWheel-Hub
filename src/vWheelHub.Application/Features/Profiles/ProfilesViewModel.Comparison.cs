@@ -44,6 +44,8 @@ public partial class ProfilesViewModel
             return ("Brake", "Nav_BrakeLogic", PageId.Pedals);
         if (name.StartsWith("Clutch", StringComparison.Ordinal))
             return ("Clutch", "Nav_ClutchLogic", PageId.Pedals);
+        if (name.StartsWith("Shifter", StringComparison.Ordinal) || name.StartsWith("HShifter", StringComparison.Ordinal) || name.StartsWith("Shift", StringComparison.Ordinal))
+            return ("Shifter", "Nav_Shifter", PageId.Shifter);
         if (name.StartsWith("Tb", StringComparison.Ordinal) || name == "EnableTrailBraking")
             return ("Trail", "Nav_TrailBraking", PageId.TrailBraking);
         if (name.StartsWith("Key", StringComparison.Ordinal) && name.EndsWith('1') || name.StartsWith("Key", StringComparison.Ordinal) && name.EndsWith('2'))
@@ -61,6 +63,10 @@ public partial class ProfilesViewModel
     {
         if (current is double a && baseline is double b)
             return a.Equals(b) || Math.Abs(a - b) <= 1e-8 * Math.Max(1, Math.Max(Math.Abs(a), Math.Abs(b)));
+        if (current is ShifterGearSlot[] s1 && baseline is ShifterGearSlot[] s2)
+            return s1.SequenceEqual(s2);
+        if (current is VirtualButtonBinding[] v1 && baseline is VirtualButtonBinding[] v2)
+            return v1.SequenceEqual(v2);
         return Equals(current, baseline);
     }
 
@@ -68,6 +74,14 @@ public partial class ProfilesViewModel
     {
         var culture = CultureInfo.GetCultureInfo(_localizationManager.CurrentCultureCode);
         if (value is bool flag) return _localizationManager.GetString(flag ? "Summary_Enabled" : "Summary_Disabled");
+        if (value is ShifterGearSlot[] slots)
+            return slots.Length == 0
+                ? _localizationManager.GetString("Summary_Unassigned")
+                : string.Join(", ", slots.Where(s => s != null).Select(s => s.Button > 0 ? $"{ShifterDefaults.SlotCode(s)}:B{s.Button}" : ShifterDefaults.SlotCode(s)));
+        if (property is nameof(Profile.HShifterNeutralKey) or nameof(Profile.HShifterRangeKey) or nameof(Profile.HShifterSplitterKey) && value is int shifterKey)
+            return shifterKey == 0 ? _localizationManager.GetString("Summary_Unassigned") : KeyNameFormatter.Format(shifterKey);
+        if (property is nameof(Profile.HShifterRangeButton) or nameof(Profile.HShifterSplitterButton) && value is int modBtn)
+            return modBtn == 0 ? _localizationManager.GetString("Summary_Unassigned") : "B" + modBtn;
         if (property.StartsWith("Key", StringComparison.Ordinal) && (property.EndsWith('1') || property.EndsWith('2')) && value is int code)
             return code == 0 ? _localizationManager.GetString("Summary_Unassigned") : KeyNameFormatter.Format(code);
         if (value is double fraction && property is "GasThreshold" or "BrakeThreshold" or "ClutchThreshold" or "TbMinLimit")
@@ -111,7 +125,7 @@ public partial class ProfilesViewModel
                     _localizationManager.GetString("ProfileSetting_" + d.Property.Name),
                     FormatSetting(d.Property.Name, d.Current), FormatSetting(d.Property.Name, d.Base))).ToList();
             AppendExtraDifferences(differences, _comparisonBaseline.Resolved);
-            string[] order = { "Steering", "Gas", "Brake", "Clutch", "Trail", "Keys", "Output", "Menu" };
+            string[] order = { "Steering", "Gas", "Brake", "Clutch", "Shifter", "Trail", "Keys", "Output", "Menu" };
             ResolveComparisonSectionOrder(ref order);
             foreach (var group in differences.GroupBy(d => DifferenceSection(d.PropertyName)).OrderBy(g => Array.IndexOf(order, g.Key.Id)))
             {

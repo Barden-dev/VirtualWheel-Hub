@@ -14,6 +14,8 @@ using SimRacingHub.Application.Features.KeyBindings;
 using SimRacingHub.Application.Features.Output;
 using SimRacingHub.Application.Features.Pedals;
 using SimRacingHub.Application.Features.Profiles;
+using SimRacingHub.Application.Features.Shell;
+using SimRacingHub.Application.Features.Shifter;
 using SimRacingHub.Application.Features.Steering;
 using SimRacingHub.Application.Features.Supporters;
 using SimRacingHub.Application.Localization;
@@ -73,18 +75,23 @@ namespace SimRacingHub.Application.Features.Shell
         private PageId _lastControlPage = PageId.Steering;
         private PageId _lastAxesPage = PageId.Steering;
         [ObservableProperty] private int _selectedPedalTabIndex;
-        public bool IsAxesPage => CurrentPageId is PageId.Steering or PageId.Pedals;
-        public AxisControlTab SelectedAxesTab => _lastAxesPage == PageId.Steering ? AxisControlTab.Steering :
-            SelectedPedalTabIndex switch
+        public bool IsAxesPage => CurrentPageId is PageId.Steering or PageId.Pedals or PageId.Shifter;
+        public AxisControlTab SelectedAxesTab => _lastAxesPage switch
+        {
+            PageId.Steering => AxisControlTab.Steering,
+            PageId.Shifter => AxisControlTab.Shifter,
+            _ => SelectedPedalTabIndex switch
             {
                 0 => AxisControlTab.Throttle,
                 1 => AxisControlTab.Brake,
                 _ => AxisControlTab.Clutch
-            };
+            }
+        };
         public bool IsSteeringAxisSelected => IsAxesPage && SelectedAxesTab == AxisControlTab.Steering;
         public bool IsThrottleAxisSelected => IsAxesPage && SelectedAxesTab == AxisControlTab.Throttle;
         public bool IsBrakeAxisSelected => IsAxesPage && SelectedAxesTab == AxisControlTab.Brake;
         public bool IsClutchAxisSelected => IsAxesPage && SelectedAxesTab == AxisControlTab.Clutch;
+        public bool IsShifterAxisSelected => IsAxesPage && SelectedAxesTab == AxisControlTab.Shifter;
 
         private void NotifyAxesSelection()
         {
@@ -93,20 +100,22 @@ namespace SimRacingHub.Application.Features.Shell
             OnPropertyChanged(nameof(IsThrottleAxisSelected));
             OnPropertyChanged(nameof(IsBrakeAxisSelected));
             OnPropertyChanged(nameof(IsClutchAxisSelected));
+            OnPropertyChanged(nameof(IsShifterAxisSelected));
         }
         partial void OnSelectedPedalTabIndexChanged(int value) => NotifyAxesSelection();
         [RelayCommand] public void NavigateAxes() => NavigateTo(_lastAxesPage);
         [RelayCommand]
         public void SelectAxesTab(AxisControlTab tab)
         {
-            if (tab != AxisControlTab.Steering)
-                SelectedPedalTabIndex = tab switch
-                {
-                    AxisControlTab.Brake => 1,
-                    AxisControlTab.Clutch => 2,
-                    _ => 0
-                };
-            NavigateTo(tab == AxisControlTab.Steering ? PageId.Steering : PageId.Pedals);
+            if (tab == AxisControlTab.Steering) { NavigateTo(PageId.Steering); return; }
+            if (tab == AxisControlTab.Shifter) { NavigateTo(PageId.Shifter); return; }
+            SelectedPedalTabIndex = tab switch
+            {
+                AxisControlTab.Brake => 1,
+                AxisControlTab.Clutch => 2,
+                _ => 0
+            };
+            NavigateTo(PageId.Pedals);
         }
 
         private PageId _lastApplicationPage = PageId.Settings;
@@ -189,6 +198,9 @@ namespace SimRacingHub.Application.Features.Shell
 
         [ObservableProperty]
         private PedalsViewModel? _pedals;
+
+        [ObservableProperty]
+        private ShifterViewModel? _shifter;
 
         [ObservableProperty]
         private TrailBrakingViewModel? _trailBraking;
@@ -736,6 +748,18 @@ namespace SimRacingHub.Application.Features.Shell
                 Pedals.Output.BrakeRaw = (int)Math.Round(brake * 32768);
                 Pedals.Output.ClutchRaw = (int)Math.Round(clutch * 32768);
             }
+            bool isShifterRuntimeControlling = snapshot.IsRunning &&
+                !snapshot.ControlsSuspended &&
+                snapshot.ControlState == RuntimeControlState.Active;
+            Shifter?.UpdateLiveState(
+                isShifterRuntimeControlling ? snapshot.CurrentGear : 0,
+                isShifterRuntimeControlling ? snapshot.CurrentGearLabel : "N",
+                isShifterRuntimeControlling && snapshot.ShifterRangeActive,
+                isShifterRuntimeControlling && snapshot.ShifterSplitterActive,
+                snapshot.IsRunning,
+                isShifterRuntimeControlling,
+                isShifterRuntimeControlling && snapshot.ShiftDown,
+                isShifterRuntimeControlling && snapshot.ShiftUp);
         }
 
         private void OnProfileSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

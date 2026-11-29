@@ -85,7 +85,9 @@ namespace SimRacingHub.Models
 
         private static readonly HashSet<string> BindingPropertyNames = new(StringComparer.Ordinal)
         {
-            nameof(VirtualButtons), nameof(KeySteerLeft1), nameof(KeySteerLeft2), nameof(KeySteerRight1), nameof(KeySteerRight2),
+            nameof(VirtualButtons), nameof(ShifterMode), nameof(HShifterNeutralKey), nameof(HShifterSlots),
+            nameof(HShifterRangeEnabled), nameof(HShifterRangeKey), nameof(HShifterSplitterEnabled), nameof(HShifterSplitterKey),
+            nameof(KeySteerLeft1), nameof(KeySteerLeft2), nameof(KeySteerRight1), nameof(KeySteerRight2),
             nameof(KeyGas1), nameof(KeyGas2), nameof(KeyBrake1), nameof(KeyBrake2), nameof(KeyClutch1), nameof(KeyClutch2),
             nameof(KeyShiftUp1), nameof(KeyShiftUp2), nameof(KeyShiftDown1), nameof(KeyShiftDown2),
             nameof(KeyCenterSteering1), nameof(KeyCenterSteering2), nameof(KeyToggleHub1), nameof(KeyToggleHub2),
@@ -161,7 +163,22 @@ namespace SimRacingHub.Models
                 (Name: "Toggle Lock", KeyCode: KeyToggleLock2),
                 (Name: "Unlock Cursor (Hold)", KeyCode: KeyUnlockCursor1),
                 (Name: "Unlock Cursor (Hold)", KeyCode: KeyUnlockCursor2)
-            }.Concat(VirtualButtons.Where(binding => binding != null).Select(binding => (Name: "Virtual: " + binding.Name, KeyCode: binding.Key)));
+            }.Concat(VirtualButtons.Where(binding => binding != null).Select(binding => (Name: "Virtual: " + binding.Name, KeyCode: binding.Key)))
+             .Concat(GetActiveShifterKeyBindings());
+        }
+
+        private IEnumerable<(string Name, int KeyCode)> GetActiveShifterKeyBindings()
+        {
+            if (ShifterMode == ShifterMode.Sequential) yield break;
+            if (HShifterNeutralKey != 0) yield return ("Shifter: Neutral", HShifterNeutralKey);
+            if (HShifterRangeEnabled && HShifterRangeKey != 0) yield return ("Shifter: Range", HShifterRangeKey);
+            if (HShifterSplitterEnabled && HShifterSplitterKey != 0) yield return ("Shifter: Splitter", HShifterSplitterKey);
+            if (ShifterMode is not (ShifterMode.HShifter or ShifterMode.Hybrid)) yield break;
+            foreach (var slot in HShifterSlots)
+            {
+                if (slot == null || slot.Gear == 0 || slot.Key == 0) continue;
+                yield return ("Shifter: Gear " + ShifterDefaults.SlotCode(slot), slot.Key);
+            }
         }
 
         public void UpdateFrom(Profile p)
@@ -202,6 +219,26 @@ namespace SimRacingHub.Models
             if (p.VJoyWheelCompatibility.HasValue) VJoyWheelCompatibility = p.VJoyWheelCompatibility.Value;
             if (p.UseHubVJoyDevice.HasValue) UseHubVJoyDevice = p.UseHubVJoyDevice.Value;
             if (p.VirtualButtons != null) VirtualButtons = p.VirtualButtons.ToArray();
+            if (p.ShifterMode.HasValue && Enum.IsDefined(p.ShifterMode.Value)) ShifterMode = p.ShifterMode.Value;
+            if (p.ShifterGearCount.HasValue) ShifterGearCount = Math.Clamp(p.ShifterGearCount.Value, ShifterDefaults.MinGearCount, ShifterDefaults.MaxGearCount);
+            if (p.HShifterActivation.HasValue && Enum.IsDefined(p.HShifterActivation.Value)) HShifterActivation = p.HShifterActivation.Value;
+            if (p.HShifterToggleNeutralOnRepress.HasValue) HShifterToggleNeutralOnRepress = p.HShifterToggleNeutralOnRepress.Value;
+            if (p.HShifterPulseMs.HasValue) HShifterPulseMs = Math.Clamp(p.HShifterPulseMs.Value, ShifterDefaults.MinPulseMs, ShifterDefaults.MaxPulseMs);
+            if (p.HShifterNeutralKey.HasValue) HShifterNeutralKey = Math.Clamp(p.HShifterNeutralKey.Value, 0, 255);
+            if (p.ShiftPulseMinMs.HasValue) ShiftPulseMinMs = Math.Clamp(p.ShiftPulseMinMs.Value, 0, ShifterDefaults.MaxTimingMs);
+            if (p.ShiftDebounceMs.HasValue) ShiftDebounceMs = Math.Clamp(p.ShiftDebounceMs.Value, 0, ShifterDefaults.MaxTimingMs);
+            if (p.HShifterSlots != null) HShifterSlots = p.HShifterSlots.ToArray();
+            if (p.HShifterRangeEnabled.HasValue) HShifterRangeEnabled = p.HShifterRangeEnabled.Value;
+            if (p.HShifterRangeKey.HasValue) HShifterRangeKey = Math.Clamp(p.HShifterRangeKey.Value, 0, 255);
+            if (p.HShifterRangeButton.HasValue) HShifterRangeButton = Math.Clamp(p.HShifterRangeButton.Value, 0, 128);
+            if (p.HShifterRangeMode.HasValue && Enum.IsDefined(p.HShifterRangeMode.Value)) HShifterRangeMode = p.HShifterRangeMode.Value;
+            if (p.HShifterSplitterEnabled.HasValue) HShifterSplitterEnabled = p.HShifterSplitterEnabled.Value;
+            if (p.HShifterSplitterKey.HasValue) HShifterSplitterKey = Math.Clamp(p.HShifterSplitterKey.Value, 0, 255);
+            if (p.HShifterSplitterButton.HasValue) HShifterSplitterButton = Math.Clamp(p.HShifterSplitterButton.Value, 0, 128);
+            if (p.HShifterSplitterMode.HasValue && Enum.IsDefined(p.HShifterSplitterMode.Value)) HShifterSplitterMode = p.HShifterSplitterMode.Value;
+            if (p.HShifterNeutralGapMs.HasValue) HShifterNeutralGapMs = Math.Clamp(p.HShifterNeutralGapMs.Value, 0, ShifterDefaults.MaxNeutralGapMs);
+            if (p.HShifterAutoRangeSplitter.HasValue) HShifterAutoRangeSplitter = p.HShifterAutoRangeSplitter.Value;
+            if (p.HShifterAutoButtons.HasValue) HShifterAutoButtons = p.HShifterAutoButtons.Value;
             if (p.OutSteerMin.HasValue) OutSteerMin = p.OutSteerMin.Value;
             if (p.OutSteerMax.HasValue) OutSteerMax = p.OutSteerMax.Value;
             if (p.OutGasMin.HasValue) OutGasMin = p.OutGasMin.Value;
@@ -283,6 +320,26 @@ namespace SimRacingHub.Models
             VJoyWheelCompatibility = p.VJoyWheelCompatibility;
             UseHubVJoyDevice = p.UseHubVJoyDevice;
             VirtualButtons = p.VirtualButtons.ToArray();
+            ShifterMode = p.ShifterMode;
+            ShifterGearCount = Math.Clamp(p.ShifterGearCount, ShifterDefaults.MinGearCount, ShifterDefaults.MaxGearCount);
+            HShifterActivation = p.HShifterActivation;
+            HShifterToggleNeutralOnRepress = p.HShifterToggleNeutralOnRepress;
+            HShifterPulseMs = Math.Clamp(p.HShifterPulseMs, ShifterDefaults.MinPulseMs, ShifterDefaults.MaxPulseMs);
+            HShifterNeutralKey = Math.Clamp(p.HShifterNeutralKey, 0, 255);
+            ShiftPulseMinMs = Math.Clamp(p.ShiftPulseMinMs, 0, ShifterDefaults.MaxTimingMs);
+            ShiftDebounceMs = Math.Clamp(p.ShiftDebounceMs, 0, ShifterDefaults.MaxTimingMs);
+            HShifterSlots = p.HShifterSlots.ToArray();
+            HShifterRangeEnabled = p.HShifterRangeEnabled;
+            HShifterRangeKey = Math.Clamp(p.HShifterRangeKey, 0, 255);
+            HShifterRangeButton = Math.Clamp(p.HShifterRangeButton, 0, 128);
+            HShifterRangeMode = p.HShifterRangeMode;
+            HShifterSplitterEnabled = p.HShifterSplitterEnabled;
+            HShifterSplitterKey = Math.Clamp(p.HShifterSplitterKey, 0, 255);
+            HShifterSplitterButton = Math.Clamp(p.HShifterSplitterButton, 0, 128);
+            HShifterSplitterMode = p.HShifterSplitterMode;
+            HShifterNeutralGapMs = Math.Clamp(p.HShifterNeutralGapMs, 0, ShifterDefaults.MaxNeutralGapMs);
+            HShifterAutoRangeSplitter = p.HShifterAutoRangeSplitter;
+            HShifterAutoButtons = p.HShifterAutoButtons;
             OutSteerMin = p.OutSteerMin;
             OutSteerMax = p.OutSteerMax;
             OutGasMin = p.OutGasMin;
@@ -368,6 +425,26 @@ namespace SimRacingHub.Models
                 VJoyWheelCompatibility = VJoyWheelCompatibility,
                 UseHubVJoyDevice = UseHubVJoyDevice,
                 VirtualButtons = VirtualButtons.ToArray(),
+                ShifterMode = ShifterMode,
+                ShifterGearCount = ShifterGearCount,
+                HShifterActivation = HShifterActivation,
+                HShifterToggleNeutralOnRepress = HShifterToggleNeutralOnRepress,
+                HShifterPulseMs = HShifterPulseMs,
+                HShifterNeutralKey = HShifterNeutralKey,
+                ShiftPulseMinMs = ShiftPulseMinMs,
+                ShiftDebounceMs = ShiftDebounceMs,
+                HShifterSlots = HShifterSlots.ToArray(),
+                HShifterRangeEnabled = HShifterRangeEnabled,
+                HShifterRangeKey = HShifterRangeKey,
+                HShifterRangeButton = HShifterRangeButton,
+                HShifterRangeMode = HShifterRangeMode,
+                HShifterSplitterEnabled = HShifterSplitterEnabled,
+                HShifterSplitterKey = HShifterSplitterKey,
+                HShifterSplitterButton = HShifterSplitterButton,
+                HShifterSplitterMode = HShifterSplitterMode,
+                HShifterNeutralGapMs = HShifterNeutralGapMs,
+                HShifterAutoRangeSplitter = HShifterAutoRangeSplitter,
+                HShifterAutoButtons = HShifterAutoButtons,
                 OutSteerMin = OutSteerMin,
                 OutSteerMax = OutSteerMax,
                 OutGasMin = OutGasMin,

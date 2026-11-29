@@ -11,6 +11,7 @@ using SimRacingHub.Application.Features.Output;
 using SimRacingHub.Application.Features.Pedals;
 using SimRacingHub.Application.Features.Profiles;
 using SimRacingHub.Application.Features.Shell;
+using SimRacingHub.Application.Features.Shifter;
 using SimRacingHub.Application.Features.Steering;
 using SimRacingHub.Application.Features.Supporters;
 using SimRacingHub.Application.Localization;
@@ -63,6 +64,7 @@ namespace SimRacingHub.Avalonia.Composition
         public IExternalLauncher ExternalLauncher { get; }
         public SteeringViewModel Steering { get; private set; } = null!;
         public PedalsViewModel Pedals { get; private set; } = null!;
+        public ShifterViewModel Shifter { get; }
         public TrailBrakingViewModel TrailBraking { get; private set; } = null!;
         public DashboardViewModel Dashboard { get; private set; } = null!;
         public ProfilesViewModel Profiles { get; }
@@ -153,6 +155,13 @@ namespace SimRacingHub.Avalonia.Composition
                 runtimeSession,
                 ExternalLauncher);
             shellViewModel.Output = Output;
+
+            Shifter = shellViewModel.Shifter ?? new ShifterViewModel(
+                profileSession,
+                localizationManager,
+                runtimeSession,
+                () => Output.VirtualButtonLimit);
+            shellViewModel.Shifter = Shifter;
 
             KeyBindings = keyBindings ?? shellViewModel.KeyBindings ?? new KeyBindingsViewModel(
                 profileSession,
@@ -254,6 +263,7 @@ namespace SimRacingHub.Avalonia.Composition
             AppSettings.Dispose();
             Steering.Dispose();
             Pedals.Dispose();
+            Shifter.Dispose();
             TrailBraking.Dispose();
             ShellViewModel.Dispose();
             if (WindowsHostServices == null && LinuxHostServices == null) RuntimeSession.Dispose();
@@ -276,6 +286,7 @@ namespace SimRacingHub.Avalonia.Composition
             AppSettings.Dispose();
             Steering.Dispose();
             Pedals.Dispose();
+            Shifter.Dispose();
             TrailBraking.Dispose();
             await ShellViewModel.DisposeAsync().ConfigureAwait(false);
             if (WindowsHostServices == null && LinuxHostServices == null) await RuntimeSession.DisposeAsync().ConfigureAwait(false);

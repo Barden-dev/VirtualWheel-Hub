@@ -97,7 +97,7 @@ public partial class OutputViewModel
         if (ResolvedProfile == null) return;
         UpdateVirtualButtonKeyErrors();
         string? error = VirtualButtonProcessor.Validate(VirtualButtonRows.Select(row => row.Binding).ToArray(),
-            VirtualButtonLimit, ResolvedProfile.GetReservedVirtualButtonKeys());
+            VirtualButtonLimit, ResolvedProfile.GetReservedVirtualButtonKeys(), ResolvedProfile.GetReservedShifterButtons());
         VirtualButtonError = error == null ? null : _localizationManager.GetString("Output_ButtonsInvalid") + " " + error;
     }
 
@@ -107,7 +107,7 @@ public partial class OutputViewModel
         UpdateVirtualButtonKeyErrors();
         if (_runtime?.IsRunning == true) { VirtualButtonError = _localizationManager.GetString("Output_WheelStopFirst"); return; }
         var bindings = VirtualButtonRows.Select(row => row.Binding).ToArray();
-        string? error = VirtualButtonProcessor.Validate(bindings, VirtualButtonLimit, ResolvedProfile.GetReservedVirtualButtonKeys());
+        string? error = VirtualButtonProcessor.Validate(bindings, VirtualButtonLimit, ResolvedProfile.GetReservedVirtualButtonKeys(), ResolvedProfile.GetReservedShifterButtons());
         VirtualButtonError = error == null ? null : _localizationManager.GetString("Output_ButtonsInvalid") + " " + error;
         if (error != null) return;
         _refreshingButtons = true;
@@ -131,7 +131,9 @@ public partial class OutputViewModel
     public void AddVirtualButton()
     {
         if (_runtime?.IsRunning == true) { VirtualButtonError = _localizationManager.GetString("Output_WheelStopFirst"); return; }
-        int next = Enumerable.Range(3, Math.Max(0, VirtualButtonLimit - 2)).FirstOrDefault(id => VirtualButtonRows.All(row => row.Button != id));
+        var reservedShifter = ResolvedProfile?.GetReservedShifterButtons().ToHashSet() ?? [];
+        int next = Enumerable.Range(3, Math.Max(0, VirtualButtonLimit - 2))
+            .FirstOrDefault(id => !reservedShifter.Contains(id) && VirtualButtonRows.All(row => row.Button != id));
         if (next == 0) return;
         VirtualButtonRows.Add(new(new(VirtualButtonTargetLabel(next), 0, next), SaveVirtualButtons, DeleteVirtualButton, VirtualButtonTargetLabel));
         SaveVirtualButtons();

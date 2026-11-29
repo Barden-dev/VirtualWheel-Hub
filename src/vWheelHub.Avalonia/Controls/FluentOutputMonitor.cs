@@ -26,6 +26,22 @@ public sealed class FluentOutputMonitor : UserControl
     private readonly Dictionary<string, Button> _buttons = new();
     private readonly List<(NumericUpDown Box, Func<double?> Read)> _fields = new();
     private readonly TextBlock _title = new() { FontWeight = FontWeight.SemiBold };
+    private readonly Border _gearBadge = new()
+    {
+        IsVisible = false,
+        Background = new SolidColorBrush(Color.Parse("#243442")),
+        BorderBrush = new SolidColorBrush(Color.Parse("#3B82F6")),
+        BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(4),
+        Padding = new Thickness(7, 1),
+        VerticalAlignment = global::Avalonia.Layout.VerticalAlignment.Center
+    };
+    private readonly TextBlock _gearText = new()
+    {
+        FontSize = 11,
+        FontWeight = FontWeight.SemiBold,
+        Foreground = new SolidColorBrush(Color.Parse("#93C5FD"))
+    };
     private bool _refreshing;
     private string? _selected;
     public bool IsDetailsExpanded { get => _details.IsExpanded; set => _details.IsExpanded = value && _selected != null; }
@@ -34,7 +50,12 @@ public sealed class FluentOutputMonitor : UserControl
     public FluentOutputMonitor()
     {
         var root = new StackPanel { Spacing = 6 };
-        root.Children.Add(_title); root.Children.Add(_tiles);
+        _gearBadge.Child = _gearText;
+        var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+        header.Children.Add(_title);
+        Grid.SetColumn(_gearBadge, 1);
+        header.Children.Add(_gearBadge);
+        root.Children.Add(header); root.Children.Add(_tiles);
         _details.Content = _editor; root.Children.Add(_details); Content = root;
         _details.PropertyChanged += (_, e) => { if (e.Property == Expander.IsExpandedProperty) Refresh(false); };
         var index = 0;
@@ -104,6 +125,21 @@ public sealed class FluentOutputMonitor : UserControl
         try
         {
             _title.Text = L("OutputMonitor_Output_monitor_dc5721");
+            bool showGear = _model.IsHubRunning && _model.ResolvedProfile.ShifterMode != SimRacingHub.Models.ShifterMode.Sequential;
+            _gearBadge.IsVisible = showGear;
+            if (showGear)
+            {
+                var snap = _model.LatestSnapshot;
+                string label = !string.IsNullOrWhiteSpace(snap?.CurrentGearLabel)
+                    ? snap.CurrentGearLabel
+                    : SimRacingHub.Models.ShifterDefaults.GearCode(snap?.CurrentGear ?? 0);
+                if (snap?.ShifterRangeActive == true || snap?.ShifterSplitterActive == true)
+                {
+                    string mod = (snap.ShifterRangeActive ? "R" : "") + (snap.ShifterSplitterActive ? "S" : "");
+                    label = $"{label} ({mod})";
+                }
+                _gearText.Text = string.Format(L("OutputMonitor_GearFormat"), label);
+            }
             _details.IsVisible = _selected != null;
             _details.Header = _selected == null ? null : L("OutputMonitor_Quick_settings_766f62") + AxisName(_selected);
             foreach(var id in _bars.Keys)

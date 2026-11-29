@@ -17,10 +17,11 @@ namespace SimRacingHub.Application.Features.Shell
         InputDevices = 13,
         SoundPreview = 14,
         TrailBraking = 15,
-        GameDataPreview = 16
+        GameDataPreview = 16,
+        Shifter = 17
     }
 
-    public enum AxisControlTab { Steering, Throttle, Brake, Clutch }
+    public enum AxisControlTab { Steering, Throttle, Brake, Clutch, Shifter }
 
     public enum NavigationSection
     {
@@ -32,7 +33,7 @@ namespace SimRacingHub.Application.Features.Shell
 
     internal static class PageIdSections
     {
-        public static bool IsControlSection(PageId page) => page is PageId.Steering or PageId.Pedals or PageId.TrailBraking
+        public static bool IsControlSection(PageId page) => page is PageId.Steering or PageId.Pedals or PageId.Shifter or PageId.TrailBraking
             or PageId.KeyBindings or PageId.Output or PageId.ControlAssignment or PageId.InputDevices or PageId.SoundPreview;
 
         public static bool IsApplicationSection(PageId page) => page is PageId.Settings or PageId.About or PageId.GameDataPreview;

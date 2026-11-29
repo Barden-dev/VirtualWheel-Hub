@@ -1,0 +1,555 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:shifterVm="clr-namespace:SimRacingHub.Application.Features.Shifter;assembly=vWheelHub.Application"
+             xmlns:controls="clr-namespace:SimRacingHub.Avalonia.Controls"
+             xmlns:conv="clr-namespace:SimRacingHub.Avalonia.Converters"
+             mc:Ignorable="d" d:DesignWidth="850" d:DesignHeight="950"
+             x:Name="ShifterRoot"
+             x:Class="SimRacingHub.Avalonia.Views.Shifter.ShifterView"
+             x:DataType="shifterVm:ShifterViewModel"
+             x:CompileBindings="True"
+             Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <UserControl.Resources>
+        <conv:NullableNumericConverter x:Key="NumericConv"/>
+    </UserControl.Resources>
+
+    <ScrollViewer Name="ShifterScroll" Classes="hub-scroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14" Margin="0,0,16,24">
+
+            <!-- 1. Main Card: Mode + Gearbox + Neutral Key + Live Interactive Gate Preview -->
+            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16">
+                <Grid ColumnDefinitions="*,300" ColumnSpacing="18">
+                    <!-- Left: Minimal Core Controls -->
+                    <StackPanel Grid.Column="0" Spacing="14">
+                        <TextBlock Text="{DynamicResource Shifter_Header}" FontWeight="SemiBold" FontSize="15"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+
+                        <!-- Mode Selector -->
+                        <StackPanel Spacing="5">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{DynamicResource Shifter_ModeLabel}" FontWeight="SemiBold" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                                <Button Grid.Column="1" Name="ResetShifterModeButton" Classes="setting-revert"
+                                        controls:SettingRevert.Session="{Binding ProfileSession}"
+                                        controls:SettingRevert.PropertyName="ShifterMode"
+                                        Content="{DynamicResource Ui_RestoreSetting}"
+                                        ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}"/>
+                            </Grid>
+                            <ComboBox Name="ShifterModeCombo"
+                                      ItemsSource="{Binding ShifterModeChoices}"
+                                      SelectedIndex="{Binding SelectedShifterModeIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="{Binding ModeDescription}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <!-- Active Shift Up / Shift Down Keys Summary (Sequential & Sequential -> H-Gate) -->
+                        <Border Name="SequentialKeysSummaryPill"
+                                IsVisible="{Binding IsSequentialKeysSummaryVisible}"
+                                Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="12,8">
+                            <TextBlock Text="{Binding SequentialKeysSummary}" FontSize="12" FontWeight="Medium"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <!-- Gearbox Template Selector (H-Shifter & Sequential -> H-Gate) -->
+                        <StackPanel Spacing="5" IsVisible="{Binding IsHShifterMode}">
+                            <TextBlock Text="{DynamicResource Shifter_LayoutTemplate}" FontWeight="SemiBold" FontSize="12"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <ComboBox Name="LayoutPresetCombo"
+                                          ItemsSource="{Binding LayoutPresetChoices}"
+                                          SelectedIndex="{Binding SelectedLayoutPresetIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"/>
+                                <Button Grid.Column="1" Name="ApplyLayoutPresetButton"
+                                        IsVisible="{Binding IsCustomOutputButtonsVisible}"
+                                        Content="{DynamicResource Shifter_ApplyTemplate}"
+                                        Command="{Binding ApplyLayoutPresetCommand}"/>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Neutral (N) Shortcut Key (always accessible in H-Shifter & Sequential -> H-Gate) -->
+                        <Grid ColumnDefinitions="*,200" ColumnSpacing="12" IsVisible="{Binding IsHShifterMode}">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_NeutralKeyLabel}" FontWeight="SemiBold" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="{DynamicResource Shifter_Gear_NeutralHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <controls:KeyBindControl Grid.Column="1" Name="NeutralKeyBindControl"
+                                                     VirtualKeyCode="{Binding EffectiveHShifterNeutralKey, Mode=TwoWay}"
+                                                     BindingName="Shifter: Neutral"
+                                                     PressAnyKeyText="{Binding PressAnyKeyText}"
+                                                     NoneText="{Binding NoneText}"
+                                                     ValidationMessage="{Binding NeutralKeyError}"
+                                                     VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- Warnings (only when needed) -->
+                        <Border Name="XboxShifterWarningBanner"
+                                IsVisible="{Binding IsXboxOutputWarningVisible}"
+                                Background="#78350F" BorderBrush="#F59E0B" BorderThickness="1"
+                                CornerRadius="6" Padding="10,8">
+                            <TextBlock Text="{DynamicResource Shifter_XboxWarning}" FontSize="11.5"
+                                       Foreground="#FDE68A" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <Border Name="ShifterValidationBanner"
+                                IsVisible="{Binding HasValidationError}"
+                                Background="#7F1D1D" BorderBrush="#DC2626" BorderThickness="1"
+                                CornerRadius="6" Padding="10,8">
+                            <TextBlock Name="ShifterValidationText" Text="{Binding ValidationError}"
+                                       FontSize="12" Foreground="#FECACA" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Right: Live Interactive Visual Gate Diagram -->
+                    <Border Grid.Column="1"
+                            Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="10" VerticalAlignment="Top">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{DynamicResource Shifter_DiagramTitle}" FontWeight="SemiBold" FontSize="11"
+                                           Foreground="#60CDFF" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Background="#243442" BorderBrush="#3B82F6" BorderThickness="1"
+                                        CornerRadius="4" Padding="8,2" IsVisible="{Binding IsHShifterMode}">
+                                    <TextBlock Name="LiveGearBadgeText" Text="{Binding LiveGearText}"
+                                               FontWeight="Bold" FontSize="12" Foreground="#93C5FD"/>
+                                </Border>
+                            </Grid>
+                            <controls:HGateControl Name="ShifterDiagram"
+                                                   Mode="{Binding EffectiveShifterMode}"
+                                                   ActiveGear="{Binding LiveGear}"
+                                                   IsLive="{Binding IsDiagramLive}"
+                                                   RangeEnabled="{Binding EffectiveHShifterRangeEnabled}"
+                                                   RangeActive="{Binding LiveRangeActive}"
+                                                   SplitterEnabled="{Binding EffectiveHShifterSplitterEnabled}"
+                                                   SplitterActive="{Binding LiveSplitterActive}"
+                                                   ShiftUpActive="{Binding LiveShiftUp}"
+                                                   ShiftDownActive="{Binding LiveShiftDown}"
+                                                   Slots="{Binding SlotRows}"
+                                                   Height="190" Width="278"/>
+                            <TextBlock Text="{DynamicResource Shifter_PreviewHint}" FontSize="10.5"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                       TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 2. Compact 2-Column Gear Keys Card (ONLY in H-Shifter Direct Keys mode with Auto buttons ON) -->
+            <Border Name="SimpleGearKeysCard"
+                    IsVisible="{Binding IsSimpleKeyBindingListVisible}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <TextBlock Text="{DynamicResource Shifter_KeysHeader}" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button Name="ApplyNumpadPresetButton"
+                                    Content="{DynamicResource Shifter_PresetNumpad}"
+                                    Command="{Binding ApplyNumpadPresetCommand}"/>
+                            <Button Name="ClearShifterKeysButton"
+                                    Content="{DynamicResource Shifter_ClearKeys}"
+                                    Command="{Binding ClearAllKeysCommand}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <ItemsControl Name="SimpleShifterSlotRowsControl" ItemsSource="{Binding SlotRows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="shifterVm:ShifterSlotRowViewModel">
+                                <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,8,8">
+                                    <Grid ColumnDefinitions="36,*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="{Binding GearCode}" FontWeight="Bold" FontSize="13.5"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <controls:KeyBindControl Grid.Column="1"
+                                                                 VirtualKeyCode="{Binding Key, Mode=TwoWay}"
+                                                                 BindingName="{Binding GearCode}"
+                                                                 PressAnyKeyText="{ReflectionBinding DataContext.PressAnyKeyText, ElementName=ShifterRoot}"
+                                                                 NoneText="{ReflectionBinding DataContext.NoneText, ElementName=ShifterRoot}"
+                                                                 ValidationMessage="{Binding KeyError}"
+                                                                 VerticalAlignment="Center"/>
+                                        <Border Grid.Column="2" Background="#243442" BorderBrush="#3B82F6" BorderThickness="1"
+                                                CornerRadius="4" Padding="6,2" VerticalAlignment="Center"
+                                                ToolTip.Tip="{Binding TargetLabel}">
+                                            <TextBlock Text="{Binding AutoButtonBadge}" FontWeight="SemiBold" FontSize="11" Foreground="#93C5FD"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- 3. Truck Range & Splitter Card (ONLY shown when a Truck template or Range/Splitter is enabled) -->
+            <Border Name="TruckModifiersCard"
+                    IsVisible="{Binding IsTruckModifiersCardVisible}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="{DynamicResource Shifter_ModifiersHeader}" FontWeight="SemiBold" FontSize="14"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+
+                    <!-- Auto-step Range & Splitter in Sequential -> H-Gate -->
+                    <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,8"
+                            IsVisible="{Binding IsSequentialToHHintVisible}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+                            <ToggleSwitch Name="AutoRangeSplitterSwitch"
+                                          IsEnabled="{Binding HasAnyTruckModifierEnabled}"
+                                          IsChecked="{Binding EffectiveHShifterAutoRangeSplitter, Mode=TwoWay}"
+                                          Content="{DynamicResource Shifter_AutoRangeSplitter}" FontSize="12.5"/>
+                            <Button Grid.Column="1" Name="ResetAutoRangeSplitterButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="HShifterAutoRangeSplitter"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}"/>
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
+                                       Text="{DynamicResource Shifter_AutoRangeSplitterHint}"
+                                       FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Range Row -->
+                    <Border IsVisible="{Binding EffectiveHShifterRangeEnabled}"
+                            Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="180,*,Auto,140" ColumnSpacing="10">
+                                <TextBlock Text="{DynamicResource Shifter_RangeTitle}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                <controls:KeyBindControl Grid.Column="1" Name="RangeKeyBindControl"
+                                                         VirtualKeyCode="{Binding EffectiveHShifterRangeKey, Mode=TwoWay}"
+                                                         BindingName="Shifter: Range"
+                                                         PressAnyKeyText="{Binding PressAnyKeyText}"
+                                                         NoneText="{Binding NoneText}"
+                                                         ValidationMessage="{Binding RangeKeyError}"
+                                                         VerticalAlignment="Center"/>
+                                <Panel Grid.Column="2" VerticalAlignment="Center">
+                                    <Border IsVisible="{Binding IsRangeAutoButtonBadgeVisible}"
+                                            Background="#243442" BorderBrush="#3B82F6" BorderThickness="1"
+                                            CornerRadius="4" Padding="7,2">
+                                        <TextBlock Text="{Binding RangeAutoButtonBadge}" FontWeight="SemiBold" FontSize="11" Foreground="#93C5FD"/>
+                                    </Border>
+                                    <NumericUpDown Name="RangeButtonBox"
+                                                   IsVisible="{Binding IsCustomOutputButtonsVisible}"
+                                                   Width="120" Minimum="0" Maximum="128" Increment="1" FormatString="0"
+                                                   Value="{Binding EffectiveHShifterRangeButton, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                                   ToolTip.Tip="{DynamicResource Shifter_ZeroUnassignedTip}"
+                                                   MinHeight="32"/>
+                                </Panel>
+                                <ComboBox Grid.Column="3" Name="RangeModeCombo"
+                                          ItemsSource="{Binding ModifierModeChoices}"
+                                          SelectedIndex="{Binding SelectedRangeModeIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock IsVisible="{Binding HasRangeButtonError}" Text="{Binding RangeButtonError}"
+                                       FontSize="11" Foreground="#F87171" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Splitter Row -->
+                    <Border IsVisible="{Binding EffectiveHShifterSplitterEnabled}"
+                            Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="180,*,Auto,140" ColumnSpacing="10">
+                                <TextBlock Text="{DynamicResource Shifter_SplitterTitle}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                                <controls:KeyBindControl Grid.Column="1" Name="SplitterKeyBindControl"
+                                                         VirtualKeyCode="{Binding EffectiveHShifterSplitterKey, Mode=TwoWay}"
+                                                         BindingName="Shifter: Splitter"
+                                                         PressAnyKeyText="{Binding PressAnyKeyText}"
+                                                         NoneText="{Binding NoneText}"
+                                                         ValidationMessage="{Binding SplitterKeyError}"
+                                                         VerticalAlignment="Center"/>
+                                <Panel Grid.Column="2" VerticalAlignment="Center">
+                                    <Border IsVisible="{Binding IsSplitterAutoButtonBadgeVisible}"
+                                            Background="#243442" BorderBrush="#3B82F6" BorderThickness="1"
+                                            CornerRadius="4" Padding="7,2">
+                                        <TextBlock Text="{Binding SplitterAutoButtonBadge}" FontWeight="SemiBold" FontSize="11" Foreground="#93C5FD"/>
+                                    </Border>
+                                    <NumericUpDown Name="SplitterButtonBox"
+                                                   IsVisible="{Binding IsCustomOutputButtonsVisible}"
+                                                   Width="120" Minimum="0" Maximum="128" Increment="1" FormatString="0"
+                                                   Value="{Binding EffectiveHShifterSplitterButton, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                                   ToolTip.Tip="{DynamicResource Shifter_ZeroUnassignedTip}"
+                                                   MinHeight="32"/>
+                                </Panel>
+                                <ComboBox Grid.Column="3" Name="SplitterModeCombo"
+                                          ItemsSource="{Binding ModifierModeChoices}"
+                                          SelectedIndex="{Binding SelectedSplitterModeIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                            </Grid>
+                            <TextBlock IsVisible="{Binding HasSplitterButtonError}" Text="{Binding SplitterButtonError}"
+                                       FontSize="11" Foreground="#F87171" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- 4. Custom Slot Editor Card (ONLY when Automatic output buttons is turned OFF) -->
+            <Border Name="HShifterSlotsCard"
+                    IsVisible="{Binding IsCustomOutputButtonsVisible}"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="16">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{DynamicResource Shifter_SlotsHeader}" FontWeight="SemiBold" FontSize="14"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        <WrapPanel>
+                            <Button Name="AddGearSlotButton"
+                                    Classes="accent"
+                                    IsEnabled="{Binding CanAddSlot}"
+                                    Content="{DynamicResource Shifter_AddSlot}"
+                                    Command="{Binding AddSlotCommand}" Margin="0,0,8,4"/>
+                            <Button Name="AutoAssignButtonsButton"
+                                    Content="{DynamicResource Shifter_AutoButtons}"
+                                    Command="{Binding AutoAssignButtonsCommand}" Margin="0,0,8,4"/>
+                            <Button Name="ClearShifterButtonsButton"
+                                    Content="{DynamicResource Shifter_ClearButtons}"
+                                    Command="{Binding ClearAllButtonsCommand}" Margin="0,0,8,4"/>
+                            <Button Name="CustomApplyNumpadPresetButton"
+                                    IsVisible="{Binding IsDirectKeyBindingVisible}"
+                                    Content="{DynamicResource Shifter_PresetNumpad}"
+                                    Command="{Binding ApplyNumpadPresetCommand}" Margin="0,0,8,4"/>
+                            <Button Name="CustomClearShifterKeysButton"
+                                    IsVisible="{Binding IsDirectKeyBindingVisible}"
+                                    Content="{DynamicResource Shifter_ClearKeys}"
+                                    Command="{Binding ClearAllKeysCommand}" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="130,*,150,104" ColumnSpacing="10" Margin="12,2,12,0">
+                        <TextBlock Text="{DynamicResource Shifter_ColGear}" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Grid.Column="1" Text="{DynamicResource Output_ButtonsKey}" FontWeight="SemiBold" FontSize="12"
+                                   IsVisible="{Binding IsDirectKeyBindingVisible}"/>
+                        <TextBlock Grid.Column="2" Text="{DynamicResource Shifter_ColOutputButton}" FontWeight="SemiBold" FontSize="12"/>
+                        <Border Grid.Column="3"/>
+                    </Grid>
+
+                    <ItemsControl Name="ShifterSlotRowsControl" ItemsSource="{Binding SlotRows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="shifterVm:ShifterSlotRowViewModel">
+                                <Border Background="{DynamicResource LayerFillColorDefaultBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,3">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnDefinitions="130,*,150,104" ColumnSpacing="10">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Button Content="{Binding DirectionTag}"
+                                                        Command="{Binding ToggleReverseCommand}"
+                                                        ToolTip.Tip="{DynamicResource Shifter_DirectionTip}"
+                                                        Width="30" Height="30" Padding="0"
+                                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                                        FontWeight="Bold" FontSize="11"/>
+                                                <TextBox Text="{Binding Label, Mode=TwoWay}"
+                                                         MaxLength="6" Width="82" MinHeight="30"
+                                                         VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <controls:KeyBindControl Grid.Column="1"
+                                                                     IsVisible="{ReflectionBinding DataContext.IsDirectKeyBindingVisible, ElementName=ShifterRoot}"
+                                                                     VirtualKeyCode="{Binding Key, Mode=TwoWay}"
+                                                                     BindingName="{Binding GearCode}"
+                                                                     PressAnyKeyText="{ReflectionBinding DataContext.PressAnyKeyText, ElementName=ShifterRoot}"
+                                                                     NoneText="{ReflectionBinding DataContext.NoneText, ElementName=ShifterRoot}"
+                                                                     ValidationMessage="{Binding KeyError}"
+                                                                     VerticalAlignment="Center"/>
+
+                                            <NumericUpDown Grid.Column="2"
+                                                           Minimum="0" Maximum="128" Increment="1" FormatString="0"
+                                                           Value="{Binding Button, Mode=TwoWay}"
+                                                           ToolTip.Tip="{Binding TargetLabel}"
+                                                           MinHeight="32" VerticalAlignment="Center"/>
+
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button Content="↑" Command="{Binding MoveUpCommand}" Width="30" Height="30" Padding="0"
+                                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                                <Button Content="↓" Command="{Binding MoveDownCommand}" Width="30" Height="30" Padding="0"
+                                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                                <Button Content="×" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}"
+                                                        Width="30" Height="30" Padding="0"
+                                                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock IsVisible="{Binding HasButtonError}" Text="{Binding ButtonError}"
+                                                   FontSize="11" Foreground="#F87171" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- 5. Advanced Settings Expander (Collapsed by default — keeps screen clean!) -->
+            <Expander Name="ShifterAdvancedExpander"
+                      IsExpanded="{Binding IsAdvancedExpanded, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch">
+                <Expander.Header>
+                    <TextBlock Text="{DynamicResource Shifter_AdvancedHeader}" FontWeight="SemiBold" FontSize="13"/>
+                </Expander.Header>
+                <StackPanel Spacing="12" Margin="0,8,0,4">
+                    <!-- Automatic Output Buttons Toggle -->
+                    <Border Name="AutoOutputButtonsCard"
+                            IsVisible="{Binding IsHShifterMode}"
+                            Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Shifter_AutoButtonsToggle}" FontWeight="SemiBold" FontSize="12.5"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                <TextBlock Text="{DynamicResource Shifter_AutoButtonsToggleHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleSwitch Name="AutoOutputButtonsSwitch" Grid.Column="1"
+                                          IsChecked="{Binding EffectiveHShifterAutoButtons, Mode=TwoWay}"
+                                          OnContent="" OffContent="" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Gear Activation (H-Shifter / Sequential -> H-Gate) -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsHShifterMode}">
+                        <Grid ColumnDefinitions="*,200,Auto" ColumnSpacing="12">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_ActivationLabel}" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="{DynamicResource Shifter_ActivationHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" Name="HShifterActivationCombo"
+                                      ItemsSource="{Binding ActivationModeChoices}"
+                                      SelectedIndex="{Binding SelectedActivationModeIndex, Mode=TwoWay}"
+                                      Width="200" VerticalAlignment="Center"/>
+                            <Button Grid.Column="2" Name="ResetActivationButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="HShifterActivation"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="4"
+                              IsVisible="{Binding IsLatchOptionsVisible}">
+                            <ToggleSwitch Name="ToggleNeutralOnRepressSwitch"
+                                          IsChecked="{Binding EffectiveHShifterToggleNeutralOnRepress, Mode=TwoWay}"
+                                          Content="{DynamicResource Shifter_ToggleNeutralOnRepress}" FontSize="12"/>
+                            <Button Grid.Column="1" Name="ResetToggleNeutralButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="HShifterToggleNeutralOnRepress"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}"/>
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
+                                       Text="{DynamicResource Shifter_ToggleNeutralOnRepressHint}"
+                                       FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,150,Auto" ColumnSpacing="12"
+                              IsVisible="{Binding IsPulseOptionsVisible}">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_PulseDuration}" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="{DynamicResource Shifter_PulseDurationHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Name="HShifterPulseMsBox"
+                                           Value="{Binding EffectiveHShifterPulseMs, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                           Minimum="20" Maximum="1000" Increment="10" FormatString="0"
+                                           Width="150" VerticalAlignment="Center" FontSize="13" MinHeight="32"/>
+                            <Button Grid.Column="2" Name="ResetHShifterPulseButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="HShifterPulseMs"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,150,Auto" ColumnSpacing="12">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_NeutralGapMs}" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="{DynamicResource Shifter_NeutralGapMsHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Name="HShifterNeutralGapMsBox"
+                                           Value="{Binding EffectiveHShifterNeutralGapMs, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                           Minimum="0" Maximum="300" Increment="10" FormatString="0"
+                                           Width="150" VerticalAlignment="Center" FontSize="13" MinHeight="32"/>
+                            <Button Grid.Column="2" Name="ResetHShifterNeutralGapButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="HShifterNeutralGapMs"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <!-- Optional Truck Modifiers toggles -->
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <ToggleSwitch Name="RangeEnableSwitch"
+                                          IsChecked="{Binding EffectiveHShifterRangeEnabled, Mode=TwoWay}"
+                                          Content="{DynamicResource Shifter_RangeTitle}" FontSize="12"/>
+                            <ToggleSwitch Name="SplitterEnableSwitch"
+                                          IsChecked="{Binding EffectiveHShifterSplitterEnabled, Mode=TwoWay}"
+                                          Content="{DynamicResource Shifter_SplitterTitle}" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Sequential Timing & Debounce -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsSequentialTimingVisible}">
+                        <Grid ColumnDefinitions="*,150,Auto" ColumnSpacing="12" IsVisible="{Binding IsSequentialPulseVisible}">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_MinPulseMs}" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="{DynamicResource Shifter_MinPulseMsHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Name="ShiftPulseMinMsBox"
+                                           Value="{Binding EffectiveShiftPulseMinMs, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                           Minimum="0" Maximum="500" Increment="10" FormatString="0"
+                                           Width="150" VerticalAlignment="Center" FontSize="13" MinHeight="32"/>
+                            <Button Grid.Column="2" Name="ResetShiftPulseMinButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="ShiftPulseMinMs"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,150,Auto" ColumnSpacing="12">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Text="{DynamicResource Shifter_DebounceMs}" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="{DynamicResource Shifter_DebounceMsHint}" FontSize="11"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <NumericUpDown Grid.Column="1" Name="ShiftDebounceMsBox"
+                                           Value="{Binding EffectiveShiftDebounceMs, Converter={StaticResource NumericConv}, Mode=TwoWay}"
+                                           Minimum="0" Maximum="500" Increment="10" FormatString="0"
+                                           Width="150" VerticalAlignment="Center" FontSize="13" MinHeight="32"/>
+                            <Button Grid.Column="2" Name="ResetShiftDebounceButton" Classes="setting-revert"
+                                    controls:SettingRevert.Session="{Binding ProfileSession}"
+                                    controls:SettingRevert.PropertyName="ShiftDebounceMs"
+                                    Content="{DynamicResource Ui_RestoreSetting}"
+                                    ToolTip.Tip="{DynamicResource Ui_RestoreSettingHint}" VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Expander>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

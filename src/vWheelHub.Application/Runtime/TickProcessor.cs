@@ -134,10 +134,17 @@ namespace SimRacingHub.Application.Runtime
                 outShiftUp = shiftUp;
             }
 
+            int buttonLimit = feeder?.TestCapabilities.ButtonCount ?? 128;
+            bool shifterEnabled = !isControlSuspended && state.IsHubActive;
+            var shifter = state.Shifter.Process(profile, inputSource, shifterEnabled, outShiftDown, outShiftUp, dtSeconds, buttonLimit);
+            outShiftDown = shifter.ShiftDown;
+            outShiftUp = shifter.ShiftUp;
+
             var buttons = state.VirtualButtons.Process(profile.VirtualButtons, inputSource,
                 isGameActive && (!profile.PauseControlsOnFocusLoss || isGameFocused == true) && state.IsHubActive && !isHoldUnlock,
-                true, dtSeconds, feeder?.TestCapabilities.ButtonCount ?? 128);
-            buttons = new OutputButtons(buttons.Low | OutputButtons.Gears(outShiftDown, outShiftUp).Low, buttons.High);
+                true, dtSeconds, buttonLimit);
+            buttons = new OutputButtons(buttons.Low | shifter.GearButtons.Low | OutputButtons.Gears(outShiftDown, outShiftUp).Low,
+                buttons.High | shifter.GearButtons.High);
             if (clutch == 0 && buttons.High == 0 && (buttons.Low & ~3UL) == 0)
                 feeder?.UpdateAxesAndButtons(steer, gas, brake, outShiftDown, outShiftUp);
             else feeder?.UpdateReport(new(steer, gas, brake, buttons, clutch));

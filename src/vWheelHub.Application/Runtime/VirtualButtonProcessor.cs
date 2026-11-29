@@ -18,11 +18,11 @@ public sealed class VirtualButtonProcessor
         Array.Clear(_remaining);
     }
 
-    public static string? Validate(VirtualButtonBinding[] bindings, int buttonCount, IEnumerable<int>? reservedKeys = null)
+    public static string? Validate(VirtualButtonBinding[] bindings, int buttonCount, IEnumerable<int>? reservedKeys = null, IEnumerable<int>? reservedButtons = null)
     {
         if (bindings.Length > 126) return "At most 126 user buttons are supported.";
         var keys = new HashSet<int>(reservedKeys?.Where(key => key != 0) ?? []);
-        var outputs = new HashSet<int>();
+        var outputs = new HashSet<int>(reservedButtons?.Where(button => button >= 3) ?? []);
         foreach (var binding in bindings)
         {
             if (binding == null || string.IsNullOrWhiteSpace(binding.Name) || binding.Name.Length > 80 ||

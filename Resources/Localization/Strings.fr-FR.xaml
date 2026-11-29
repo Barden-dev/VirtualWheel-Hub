@@ -459,7 +459,7 @@
   <sys:String x:Key="Settings_CommunityLinks" xml:space="preserve">Communauté et soutien</sys:String>
   <sys:String x:Key="Ui_NumberPercentFormat" xml:space="preserve">0.##' %'</sys:String>
   <sys:String x:Key="Ui_NumberDegreesFormat" xml:space="preserve">0 °</sys:String>
-  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Contrôle des axes</sys:String>
+  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Conduite</sys:String>
   <sys:String x:Key="Ui_AxisSteering" xml:space="preserve">Direction</sys:String>
   <sys:String x:Key="OutputMonitor_Steer_02f4a3" xml:space="preserve">Diriger</sys:String>
   <sys:String x:Key="OutputMonitor_Gas_ead965" xml:space="preserve">Gaz</sys:String>
@@ -851,4 +851,103 @@ Fermez les jeux et les mangeoires. Des droits d'administrateur et un pilote ou u
   <sys:String x:Key="Status_PausedCursorUnlockHeld">En pause (déverrouillage maintenu)</sys:String>
   <sys:String x:Key="Status_PausedCursorUnlocked">En pause (curseur déverrouillé)</sys:String>
   <sys:String x:Key="Status_SteeringPausedCursorUnlocked">Direction en pause (curseur déverrouillé)</sys:String>
+  <sys:String x:Key="Ui_TabShifter" xml:space="preserve">Boîte</sys:String>
+  <sys:String x:Key="Nav_Shifter" xml:space="preserve">Boîte</sys:String>
+  <sys:String x:Key="OutputMonitor_GearFormat" xml:space="preserve">Rapport : {0}</sys:String>
+  <sys:String x:Key="Shifter_Header" xml:space="preserve">Boîte de vitesses &amp; levier en H</sys:String>
+  <sys:String x:Key="Shifter_ModeLabel" xml:space="preserve">Mode de boîte</sys:String>
+  <sys:String x:Key="Shifter_Mode_Sequential" xml:space="preserve">Séquentielle (Monter / Descendre)</sys:String>
+  <sys:String x:Key="Shifter_Mode_HShifter" xml:space="preserve">Boîte en H (Rapports directs)</sys:String>
+  <sys:String x:Key="Shifter_Mode_Hybrid" xml:space="preserve">Hybride (Boîte en H + Palettes)</sys:String>
+  <sys:String x:Key="Shifter_Mode_SequentialToH" xml:space="preserve">Séquentielle → Grille en H</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Sequential" xml:space="preserve">Passage séquentiel classique utilisant les boutons de sortie réservés 1 et 2.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_HShifter" xml:space="preserve">Sélection directe des rapports (R, 1–8) sur des boutons virtuels dédiés.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Hybrid" xml:space="preserve">Les rapports en H fonctionnent en parallèle des palettes séquentielles.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_SequentialToH" xml:space="preserve">Les touches monter/descendre parcourent R, N et les rapports avant sur les boutons en H.</sys:String>
+  <sys:String x:Key="Shifter_XboxWarning" xml:space="preserve">Le mode Xbox 360 dispose de peu de boutons. Passez en mode vJoy / Volant virtuel pour une boîte en H complète.</sys:String>
+  <sys:String x:Key="Shifter_SequentialToHHint" xml:space="preserve">Utilise vos touches Monter/Descendre des raccourcis clavier pour parcourir les rapports ci-dessous.</sys:String>
+  <sys:String x:Key="Shifter_GearCount" xml:space="preserve">Rapports avant</sys:String>
+  <sys:String x:Key="Shifter_GearCountHint" xml:space="preserve">Nombre de rapports avant en plus de la marche arrière (R).</sys:String>
+  <sys:String x:Key="Shifter_ActivationLabel" xml:space="preserve">Activation du rapport</sys:String>
+  <sys:String x:Key="Shifter_ActivationHint" xml:space="preserve">Comportement du bouton virtuel lorsqu’une touche de rapport est pressée.</sys:String>
+  <sys:String x:Key="Shifter_Activation_Latch" xml:space="preserve">Verrouillé (reste engagé)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Hold" xml:space="preserve">Maintien (tant que la touche est pressée)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Pulse" xml:space="preserve">Impulsion (appui temporisé)</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepress" xml:space="preserve">Retour au point mort en réappuyant</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepressHint" xml:space="preserve">Appuyer à nouveau sur le rapport engagé remet la boîte au point mort (N).</sys:String>
+  <sys:String x:Key="Shifter_PulseDuration" xml:space="preserve">Durée d’impulsion (ms)</sys:String>
+  <sys:String x:Key="Shifter_PulseDurationHint" xml:space="preserve">Durée pendant laquelle le bouton virtuel reste pressé en mode Impulsion.</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMs" xml:space="preserve">Impulsion minimale de passage (ms)</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMsHint" xml:space="preserve">Durée minimale de maintien pour éviter les clics manqués en jeu (0 = direct).</sys:String>
+  <sys:String x:Key="Shifter_DebounceMs" xml:space="preserve">Anti-rebond de passage (ms)</sys:String>
+  <sys:String x:Key="Shifter_DebounceMsHint" xml:space="preserve">Délai entre deux passages séquentiels pour éviter les doubles passages (0 = désactivé).</sys:String>
+  <sys:String x:Key="Shifter_DiagramTitle" xml:space="preserve">Grille de vitesses</sys:String>
+  <sys:String x:Key="Shifter_SlotsHeader" xml:space="preserve">Attribution des rapports en H</sys:String>
+  <sys:String x:Key="Shifter_SlotsHint" xml:space="preserve">Attribuez des touches optionnelles et des boutons de sortie (3–128) à chaque rapport. Configurez-les dans Attribution en jeu.</sys:String>
+  <sys:String x:Key="Shifter_PresetNumpad" xml:space="preserve">Préréglage Pavé num. H</sys:String>
+  <sys:String x:Key="Shifter_AutoButtons" xml:space="preserve">Boutons automatiques</sys:String>
+  <sys:String x:Key="Shifter_ClearKeys" xml:space="preserve">Effacer les touches</sys:String>
+  <sys:String x:Key="Shifter_Gear_Neutral" xml:space="preserve">Point mort (N)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NeutralHint" xml:space="preserve">Relâche le bouton du rapport actuellement verrouillé.</sys:String>
+  <sys:String x:Key="Shifter_NeutralNoButton" xml:space="preserve">Relâche tous les boutons de rapport</sys:String>
+  <sys:String x:Key="Shifter_Gear_Reverse" xml:space="preserve">Marche arrière (R)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NumberFormat" xml:space="preserve">Rapport {0}</sys:String>
+  <sys:String x:Key="Shifter_ColGear" xml:space="preserve">Rapport</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterMode" xml:space="preserve">Mode de boîte</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterGearCount" xml:space="preserve">Nombre de rapports avant</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterActivation" xml:space="preserve">Activation boîte en H</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterToggleNeutralOnRepress" xml:space="preserve">Point mort au second appui</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterPulseMs" xml:space="preserve">Durée d’impulsion boîte en H</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralKey" xml:space="preserve">Touche point mort en H</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftPulseMinMs" xml:space="preserve">Impulsion minimale de passage</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftDebounceMs" xml:space="preserve">Anti-rebond de passage</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSlots" xml:space="preserve">Rapports de boîte en H</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplate" xml:space="preserve">Modèle de boîte</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplateHint" xml:space="preserve">Choisissez une grille voiture ou camion. Avec les boutons de sortie automatiques activés, les boutons libres du contrôleur sont assignés immédiatement.</sys:String>
+  <sys:String x:Key="Shifter_ApplyTemplate" xml:space="preserve">Appliquer le modèle</sys:String>
+  <sys:String x:Key="Shifter_Layout_5Speed" xml:space="preserve">5 rapports (R, 1–5)</sys:String>
+  <sys:String x:Key="Shifter_Layout_6Speed" xml:space="preserve">6 rapports (R, 1–6)</sys:String>
+  <sys:String x:Key="Shifter_Layout_7Speed" xml:space="preserve">7 rapports (R, 1–7)</sys:String>
+  <sys:String x:Key="Shifter_Layout_8Speed" xml:space="preserve">8 rapports (R, 1–8)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck12" xml:space="preserve">Camion 12 rapports (R, 1–6 + Range)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck16" xml:space="preserve">Camion 16 / 18 rapports (R, C, 1–6 + Range &amp; Splitter)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct12" xml:space="preserve">Direct 12 rapports (R, 1–12)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct16" xml:space="preserve">Direct 16 rapports (R, 1–16)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct18" xml:space="preserve">Direct 18 rapports (R, 1–18)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHeader" xml:space="preserve">Range &amp; Splitter (Camions)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHint" xml:space="preserve">Commutateurs optionnels sur boutons virtuels dédiés pour boîtes de camion (ETS2, ATS, BeamNG).</sys:String>
+  <sys:String x:Key="Shifter_RangeTitle" xml:space="preserve">Range (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_SplitterTitle" xml:space="preserve">Splitter (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Toggle" xml:space="preserve">Basculer (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Hold" xml:space="preserve">Maintenir</sys:String>
+  <sys:String x:Key="Shifter_ZeroUnassignedTip" xml:space="preserve">0 = non assigné. Boutons de sortie 3–128.</sys:String>
+  <sys:String x:Key="Shifter_AddSlot" xml:space="preserve">+ Ajouter un rapport</sys:String>
+  <sys:String x:Key="Shifter_ClearButtons" xml:space="preserve">Effacer les boutons</sys:String>
+  <sys:String x:Key="Shifter_ColOutputButton" xml:space="preserve">Bouton (0 = non)</sys:String>
+  <sys:String x:Key="Shifter_DirectionTip" xml:space="preserve">Cliquez pour basculer entre Marche arrière (R, avant Neutre) et Avant (F, après Neutre).</sys:String>
+  <sys:String x:Key="Shifter_ButtonUnassigned" xml:space="preserve">Non assigné (0)</sys:String>
+  <sys:String x:Key="Shifter_ButtonOutOfRange" xml:space="preserve">Le bouton doit être 0 (non assigné) ou 3–{0}.</sys:String>
+  <sys:String x:Key="Shifter_ButtonConflictFormat" xml:space="preserve">Le bouton {0} est déjà utilisé par : {1}</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeEnabled" xml:space="preserve">Range camion activé</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeKey" xml:space="preserve">Touche Range camion</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeButton" xml:space="preserve">Bouton Range camion</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeMode" xml:space="preserve">Mode Range camion</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterEnabled" xml:space="preserve">Splitter camion activé</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterKey" xml:space="preserve">Touche Splitter camion</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterButton" xml:space="preserve">Bouton Splitter camion</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterMode" xml:space="preserve">Mode Splitter camion</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMs" xml:space="preserve">Pause au point mort entre rapports (ms)</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMsHint" xml:space="preserve">Courte pause au point mort lors d’un passage direct d’un rapport à un autre (0 = immédiat ; 30–60 ms aide BeamNG, AC et ETS2).</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitter" xml:space="preserve">Bascule auto Range &amp; Splitter en Séquentielle → Grille en H</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitterHint" xml:space="preserve">Monter et descendre parcourent automatiquement les combinaisons LO/HI de Range et Splitter (ex. 1L → 1H → ... → 6H → 7L).</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralGapMs" xml:space="preserve">Pause au point mort entre rapports</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoRangeSplitter" xml:space="preserve">Bascule auto Range &amp; Splitter</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggle" xml:space="preserve">Boutons de sortie automatiques</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggleHint" xml:space="preserve">Assigne automatiquement des boutons libres du contrôleur (en ignorant les boutons réservés 1–2 et les boutons virtuels personnalisés). Désactivez pour personnaliser les numéros ou modifier chaque rapport.</sys:String>
+  <sys:String x:Key="Shifter_KeysHeader" xml:space="preserve">Touches des rapports</sys:String>
+  <sys:String x:Key="Shifter_PreviewHint" xml:space="preserve">Appuyez sur vos touches de changement ou de rapports pour tester la grille.</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoButtons" xml:space="preserve">Boutons de sortie automatiques de la grille en H</sys:String>
+  <sys:String x:Key="Shifter_AdvancedHeader" xml:space="preserve">Paramètres avancés</sys:String>
+  <sys:String x:Key="Shifter_ShiftKeysFormat" xml:space="preserve">Descendre : {0}  ·  Monter : {1}</sys:String>
+  <sys:String x:Key="Shifter_NeutralKeyLabel" xml:space="preserve">Touche Point mort (N)</sys:String>
 </ResourceDictionary>

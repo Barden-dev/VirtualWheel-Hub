@@ -459,7 +459,7 @@
   <sys:String x:Key="Settings_CommunityLinks" xml:space="preserve">Comunidad y apoyo</sys:String>
   <sys:String x:Key="Ui_NumberPercentFormat" xml:space="preserve">0.##' %'</sys:String>
   <sys:String x:Key="Ui_NumberDegreesFormat" xml:space="preserve">0 °</sys:String>
-  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Control de ejes</sys:String>
+  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Conducción</sys:String>
   <sys:String x:Key="Ui_AxisSteering" xml:space="preserve">Dirección</sys:String>
   <sys:String x:Key="OutputMonitor_Steer_02f4a3" xml:space="preserve">dirigir</sys:String>
   <sys:String x:Key="OutputMonitor_Gas_ead965" xml:space="preserve">gasolina</sys:String>
@@ -851,4 +851,103 @@ Cerrar juegos y comederos. Es posible que se necesiten derechos de administrador
   <sys:String x:Key="Status_PausedCursorUnlockHeld">En pausa (desbloqueo mantenido)</sys:String>
   <sys:String x:Key="Status_PausedCursorUnlocked">En pausa (cursor desbloqueado)</sys:String>
   <sys:String x:Key="Status_SteeringPausedCursorUnlocked">Dirección en pausa (cursor desbloqueado)</sys:String>
+  <sys:String x:Key="Ui_TabShifter" xml:space="preserve">Cambio</sys:String>
+  <sys:String x:Key="Nav_Shifter" xml:space="preserve">Cambio</sys:String>
+  <sys:String x:Key="OutputMonitor_GearFormat" xml:space="preserve">Marcha: {0}</sys:String>
+  <sys:String x:Key="Shifter_Header" xml:space="preserve">Palanca y caja de cambios</sys:String>
+  <sys:String x:Key="Shifter_ModeLabel" xml:space="preserve">Modo de cambio</sys:String>
+  <sys:String x:Key="Shifter_Mode_Sequential" xml:space="preserve">Secuencial (Subir / Bajar)</sys:String>
+  <sys:String x:Key="Shifter_Mode_HShifter" xml:space="preserve">Cambio en H (Marchas directas)</sys:String>
+  <sys:String x:Key="Shifter_Mode_Hybrid" xml:space="preserve">Híbrido (Cambio en H + Levas)</sys:String>
+  <sys:String x:Key="Shifter_Mode_SequentialToH" xml:space="preserve">Secuencial → Cambio en H</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Sequential" xml:space="preserve">Cambio secuencial clásico usando los botones de salida reservados 1 y 2.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_HShifter" xml:space="preserve">Selección directa de marchas (R, 1–8) asignadas a botones virtuales individuales.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Hybrid" xml:space="preserve">Las marchas en H funcionan junto con los botones secuenciales de subir y bajar.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_SequentialToH" xml:space="preserve">Subir y bajar marcha recorren R, N y marchas hacia adelante en los botones en H.</sys:String>
+  <sys:String x:Key="Shifter_XboxWarning" xml:space="preserve">El modo Xbox 360 tiene botones limitados. Cambia a vJoy / Volante virtual para un cambio en H completo.</sys:String>
+  <sys:String x:Key="Shifter_SequentialToHHint" xml:space="preserve">Usa tus teclas de subir y bajar marcha de Asignación de teclas para recorrer las marchas inferiores.</sys:String>
+  <sys:String x:Key="Shifter_GearCount" xml:space="preserve">Marchas hacia adelante</sys:String>
+  <sys:String x:Key="Shifter_GearCountHint" xml:space="preserve">Número de marchas hacia adelante además de la marcha atrás (R).</sys:String>
+  <sys:String x:Key="Shifter_ActivationLabel" xml:space="preserve">Activación de marcha</sys:String>
+  <sys:String x:Key="Shifter_ActivationHint" xml:space="preserve">Cómo se comporta el botón virtual al pulsar una tecla de marcha.</sys:String>
+  <sys:String x:Key="Shifter_Activation_Latch" xml:space="preserve">Enclavado (permanece engranada)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Hold" xml:space="preserve">Mantener (mientras se pulsa)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Pulse" xml:space="preserve">Pulso (pulsación temporizada)</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepress" xml:space="preserve">Volver a Neutro al repetir pulsación</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepressHint" xml:space="preserve">Pulsar de nuevo la marcha actual vuelve a punto muerto (N).</sys:String>
+  <sys:String x:Key="Shifter_PulseDuration" xml:space="preserve">Duración del pulso (ms)</sys:String>
+  <sys:String x:Key="Shifter_PulseDurationHint" xml:space="preserve">Tiempo que el botón virtual de marcha permanece pulsado en modo Pulso.</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMs" xml:space="preserve">Pulso mínimo de cambio (ms)</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMsHint" xml:space="preserve">Duración mínima de subir/bajar marcha para evitar clics perdidos (0 = directo).</sys:String>
+  <sys:String x:Key="Shifter_DebounceMs" xml:space="preserve">Antirrebote de cambio (ms)</sys:String>
+  <sys:String x:Key="Shifter_DebounceMsHint" xml:space="preserve">Pausa mínima entre cambios secuenciales para evitar dobles cambios accidentales (0 = desactivado).</sys:String>
+  <sys:String x:Key="Shifter_DiagramTitle" xml:space="preserve">Esquema de marchas</sys:String>
+  <sys:String x:Key="Shifter_SlotsHeader" xml:space="preserve">Asignación de marchas en H</sys:String>
+  <sys:String x:Key="Shifter_SlotsHint" xml:space="preserve">Asigna teclas opcionales y botones de salida (3–128) para cada marcha. Configúralas en el juego desde Asignación en juego.</sys:String>
+  <sys:String x:Key="Shifter_PresetNumpad" xml:space="preserve">Preajuste Numpad H</sys:String>
+  <sys:String x:Key="Shifter_AutoButtons" xml:space="preserve">Autoasignar botones</sys:String>
+  <sys:String x:Key="Shifter_ClearKeys" xml:space="preserve">Borrar teclas</sys:String>
+  <sys:String x:Key="Shifter_Gear_Neutral" xml:space="preserve">Neutro (N)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NeutralHint" xml:space="preserve">Suelta el botón de la marcha engranada actualmente.</sys:String>
+  <sys:String x:Key="Shifter_NeutralNoButton" xml:space="preserve">Suelta todos los botones de marcha</sys:String>
+  <sys:String x:Key="Shifter_Gear_Reverse" xml:space="preserve">Marcha atrás (R)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NumberFormat" xml:space="preserve">Marcha {0}</sys:String>
+  <sys:String x:Key="Shifter_ColGear" xml:space="preserve">Marcha</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterMode" xml:space="preserve">Modo de cambio</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterGearCount" xml:space="preserve">Número de marchas</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterActivation" xml:space="preserve">Modo de activación en H</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterToggleNeutralOnRepress" xml:space="preserve">Neutro al repetir pulsación</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterPulseMs" xml:space="preserve">Duración de pulso en H</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralKey" xml:space="preserve">Tecla de Neutro en H</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftPulseMinMs" xml:space="preserve">Pulso mínimo de cambio</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftDebounceMs" xml:space="preserve">Antirrebote de cambio</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSlots" xml:space="preserve">Marchas de cambio en H</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplate" xml:space="preserve">Plantilla de caja</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplateHint" xml:space="preserve">Elige un esquema de coche o camión. Con los botones de salida automáticos activados, los botones libres del mando se asignan al instante.</sys:String>
+  <sys:String x:Key="Shifter_ApplyTemplate" xml:space="preserve">Aplicar plantilla</sys:String>
+  <sys:String x:Key="Shifter_Layout_5Speed" xml:space="preserve">5 marchas (R, 1–5)</sys:String>
+  <sys:String x:Key="Shifter_Layout_6Speed" xml:space="preserve">6 marchas (R, 1–6)</sys:String>
+  <sys:String x:Key="Shifter_Layout_7Speed" xml:space="preserve">7 marchas (R, 1–7)</sys:String>
+  <sys:String x:Key="Shifter_Layout_8Speed" xml:space="preserve">8 marchas (R, 1–8)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck12" xml:space="preserve">Camión 12 marchas (R, 1–6 + Range)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck16" xml:space="preserve">Camión 16 / 18 marchas (R, C, 1–6 + Range y Splitter)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct12" xml:space="preserve">Directo 12 marchas (R, 1–12)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct16" xml:space="preserve">Directo 16 marchas (R, 1–16)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct18" xml:space="preserve">Directo 18 marchas (R, 1–18)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHeader" xml:space="preserve">Range y Splitter (Camiones)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHint" xml:space="preserve">Interruptores opcionales en botones virtuales dedicados para cajas de camión (ETS2, ATS, BeamNG).</sys:String>
+  <sys:String x:Key="Shifter_RangeTitle" xml:space="preserve">Range (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_SplitterTitle" xml:space="preserve">Splitter (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Toggle" xml:space="preserve">Alternar (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Hold" xml:space="preserve">Mantener</sys:String>
+  <sys:String x:Key="Shifter_ZeroUnassignedTip" xml:space="preserve">0 = sin asignar. Botones de salida 3–128.</sys:String>
+  <sys:String x:Key="Shifter_AddSlot" xml:space="preserve">+ Añadir marcha</sys:String>
+  <sys:String x:Key="Shifter_ClearButtons" xml:space="preserve">Borrar botones</sys:String>
+  <sys:String x:Key="Shifter_ColOutputButton" xml:space="preserve">Botón (0 = no)</sys:String>
+  <sys:String x:Key="Shifter_DirectionTip" xml:space="preserve">Pulsa para alternar entre Marcha atrás (R, antes de Neutro) y Adelante (F, después de Neutro).</sys:String>
+  <sys:String x:Key="Shifter_ButtonUnassigned" xml:space="preserve">Sin asignar (0)</sys:String>
+  <sys:String x:Key="Shifter_ButtonOutOfRange" xml:space="preserve">El botón debe ser 0 (sin asignar) o 3–{0}.</sys:String>
+  <sys:String x:Key="Shifter_ButtonConflictFormat" xml:space="preserve">El botón {0} ya está usado por: {1}</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeEnabled" xml:space="preserve">Range de camión activado</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeKey" xml:space="preserve">Tecla Range de camión</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeButton" xml:space="preserve">Botón Range de camión</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeMode" xml:space="preserve">Modo Range de camión</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterEnabled" xml:space="preserve">Splitter de camión activado</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterKey" xml:space="preserve">Tecla Splitter de camión</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterButton" xml:space="preserve">Botón Splitter de camión</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterMode" xml:space="preserve">Modo Splitter de camión</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMs" xml:space="preserve">Pausa en Neutro entre marchas (ms)</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMsHint" xml:space="preserve">Breve pausa en punto muerto al cambiar directamente de una marcha a otra (0 = inmediato; 30–60 ms mejora BeamNG, AC y ETS2).</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitter" xml:space="preserve">Cambio automático de Range y Splitter en Secuencial → Cambio en H</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitterHint" xml:space="preserve">Subir y bajar marcha recorren automáticamente las combinaciones LO/HI de Range y Splitter (p. ej. 1L → 1H → ... → 6H → 7L).</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralGapMs" xml:space="preserve">Pausa en Neutro entre marchas</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoRangeSplitter" xml:space="preserve">Cambio automático de Range y Splitter</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggle" xml:space="preserve">Botones de salida automáticos</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggleHint" xml:space="preserve">Asigna automáticamente botones libres del mando (omitiendo los botones reservados 1–2 y los botones virtuales personalizados). Desactívalo para ajustar números o editar ranuras manualmente.</sys:String>
+  <sys:String x:Key="Shifter_KeysHeader" xml:space="preserve">Teclas de marchas</sys:String>
+  <sys:String x:Key="Shifter_PreviewHint" xml:space="preserve">Pulsa tus teclas de cambio o marchas asignadas para probar el esquema.</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoButtons" xml:space="preserve">Botones de salida automáticos del cambio en H</sys:String>
+  <sys:String x:Key="Shifter_AdvancedHeader" xml:space="preserve">Ajustes avanzados</sys:String>
+  <sys:String x:Key="Shifter_ShiftKeysFormat" xml:space="preserve">Bajar marcha: {0}  ·  Subir marcha: {1}</sys:String>
+  <sys:String x:Key="Shifter_NeutralKeyLabel" xml:space="preserve">Tecla de Neutro (N)</sys:String>
 </ResourceDictionary>

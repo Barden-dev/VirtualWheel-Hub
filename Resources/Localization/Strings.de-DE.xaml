@@ -459,7 +459,7 @@
   <sys:String x:Key="Settings_CommunityLinks" xml:space="preserve">Gemeinschaft und Unterstützung</sys:String>
   <sys:String x:Key="Ui_NumberPercentFormat" xml:space="preserve">0.##' %'</sys:String>
   <sys:String x:Key="Ui_NumberDegreesFormat" xml:space="preserve">0 °</sys:String>
-  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Achsensteuerung</sys:String>
+  <sys:String x:Key="Ui_AxesControls" xml:space="preserve">Fahren</sys:String>
   <sys:String x:Key="Ui_AxisSteering" xml:space="preserve">Lenkung</sys:String>
   <sys:String x:Key="OutputMonitor_Steer_02f4a3" xml:space="preserve">Lenken</sys:String>
   <sys:String x:Key="OutputMonitor_Gas_ead965" xml:space="preserve">Gas</sys:String>
@@ -851,4 +851,103 @@ Enge Spiele und Feeder. Möglicherweise sind Administratorrechte und ein Treiber
   <sys:String x:Key="Status_PausedCursorUnlockHeld">Pausiert (Cursor-Freigabe gehalten)</sys:String>
   <sys:String x:Key="Status_PausedCursorUnlocked">Pausiert (Cursor entsperrt)</sys:String>
   <sys:String x:Key="Status_SteeringPausedCursorUnlocked">Lenkung pausiert (Cursor entsperrt)</sys:String>
+  <sys:String x:Key="Ui_TabShifter" xml:space="preserve">Schaltung</sys:String>
+  <sys:String x:Key="Nav_Shifter" xml:space="preserve">Schaltung</sys:String>
+  <sys:String x:Key="OutputMonitor_GearFormat" xml:space="preserve">Gang: {0}</sys:String>
+  <sys:String x:Key="Shifter_Header" xml:space="preserve">Schaltung &amp; Getriebe</sys:String>
+  <sys:String x:Key="Shifter_ModeLabel" xml:space="preserve">Schaltmodus</sys:String>
+  <sys:String x:Key="Shifter_Mode_Sequential" xml:space="preserve">Sequenziell (Hoch / Runter)</sys:String>
+  <sys:String x:Key="Shifter_Mode_HShifter" xml:space="preserve">H-Schaltung (Direkte Gänge)</sys:String>
+  <sys:String x:Key="Shifter_Mode_Hybrid" xml:space="preserve">Hybrid (H-Schaltung + Schaltwippen)</sys:String>
+  <sys:String x:Key="Shifter_Mode_SequentialToH" xml:space="preserve">Sequenziell → H-Schaltung</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Sequential" xml:space="preserve">Klassisches sequenzielles Schalten über die reservierten Ausgabetasten 1 und 2.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_HShifter" xml:space="preserve">Direkte Gangwahl (R, 1–8) auf einzelnen virtuellen Ausgabetasten.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_Hybrid" xml:space="preserve">Direkte H-Schaltung arbeitet parallel zu sequenziellem Hoch- und Runterschalten.</sys:String>
+  <sys:String x:Key="Shifter_ModeDesc_SequentialToH" xml:space="preserve">Hoch- und Runterschalten durchlaufen R, N und Vorwärtsgänge auf den H-Schalt-Tasten.</sys:String>
+  <sys:String x:Key="Shifter_XboxWarning" xml:space="preserve">Der Xbox-360-Modus hat nur begrenzte Tasten. Für eine volle H-Schaltung auf vJoy / virtuelles Lenkrad wechseln.</sys:String>
+  <sys:String x:Key="Shifter_SequentialToHHint" xml:space="preserve">Verwendet deine Tasten für Hoch- und Runterschalten aus der Tastenbelegung für die H-Slots unten.</sys:String>
+  <sys:String x:Key="Shifter_GearCount" xml:space="preserve">Vorwärtsgänge</sys:String>
+  <sys:String x:Key="Shifter_GearCountHint" xml:space="preserve">Anzahl der Vorwärtsgänge zusätzlich zum Rückwärtsgang (R).</sys:String>
+  <sys:String x:Key="Shifter_ActivationLabel" xml:space="preserve">Gangaktivierung</sys:String>
+  <sys:String x:Key="Shifter_ActivationHint" xml:space="preserve">Verhalten der virtuellen Gangtaste nach dem Drücken.</sys:String>
+  <sys:String x:Key="Shifter_Activation_Latch" xml:space="preserve">Einrasten (Gang bleibt aktiv)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Hold" xml:space="preserve">Halten (solange Taste gedrückt)</sys:String>
+  <sys:String x:Key="Shifter_Activation_Pulse" xml:space="preserve">Impuls (zeitgesteuerter Druck)</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepress" xml:space="preserve">Bei erneutem Druck in Neutral wechseln</sys:String>
+  <sys:String x:Key="Shifter_ToggleNeutralOnRepressHint" xml:space="preserve">Erneutes Drücken des aktiven Gangs schaltet zurück in Neutral.</sys:String>
+  <sys:String x:Key="Shifter_PulseDuration" xml:space="preserve">Impulsdauer (ms)</sys:String>
+  <sys:String x:Key="Shifter_PulseDurationHint" xml:space="preserve">Wie lange die virtuelle Gangtaste im Impulsmodus gedrückt bleibt.</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMs" xml:space="preserve">Minimaler Schaltimpuls (ms)</sys:String>
+  <sys:String x:Key="Shifter_MinPulseMsHint" xml:space="preserve">Mindestdauer für Hoch-/Runterschalten, damit Spiele schnelle Klicks erkennen (0 = direkt).</sys:String>
+  <sys:String x:Key="Shifter_DebounceMs" xml:space="preserve">Schalt-Entprellung (ms)</sys:String>
+  <sys:String x:Key="Shifter_DebounceMsHint" xml:space="preserve">Sperrzeit zwischen Schaltvorgängen gegen versehentliches Doppelschalten (0 = aus).</sys:String>
+  <sys:String x:Key="Shifter_DiagramTitle" xml:space="preserve">Schaltschema</sys:String>
+  <sys:String x:Key="Shifter_SlotsHeader" xml:space="preserve">H-Schaltung Tastenbelegung</sys:String>
+  <sys:String x:Key="Shifter_SlotsHint" xml:space="preserve">Weise jedem Gang optionale Tasten und Ausgabetasten (3–128) zu. Im Spiel über „Belegung im Spiel“ zuordnen.</sys:String>
+  <sys:String x:Key="Shifter_PresetNumpad" xml:space="preserve">Numpad H-Schema</sys:String>
+  <sys:String x:Key="Shifter_AutoButtons" xml:space="preserve">Tasten automatisch zuweisen</sys:String>
+  <sys:String x:Key="Shifter_ClearKeys" xml:space="preserve">Tasten leeren</sys:String>
+  <sys:String x:Key="Shifter_Gear_Neutral" xml:space="preserve">Neutral (N)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NeutralHint" xml:space="preserve">Gibt die aktuell eingerastete Gangtaste frei.</sys:String>
+  <sys:String x:Key="Shifter_NeutralNoButton" xml:space="preserve">Gibt alle Gangtasten frei</sys:String>
+  <sys:String x:Key="Shifter_Gear_Reverse" xml:space="preserve">Rückwärtsgang (R)</sys:String>
+  <sys:String x:Key="Shifter_Gear_NumberFormat" xml:space="preserve">Gang {0}</sys:String>
+  <sys:String x:Key="Shifter_ColGear" xml:space="preserve">Gang</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterMode" xml:space="preserve">Schaltmodus</sys:String>
+  <sys:String x:Key="ProfileSetting_ShifterGearCount" xml:space="preserve">Anzahl Vorwärtsgänge</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterActivation" xml:space="preserve">H-Schaltung Aktivierungsmodus</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterToggleNeutralOnRepress" xml:space="preserve">Neutral bei erneutem Druck</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterPulseMs" xml:space="preserve">H-Schaltung Impulsdauer</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralKey" xml:space="preserve">H-Schaltung Neutral-Taste</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftPulseMinMs" xml:space="preserve">Minimaler Schaltimpuls</sys:String>
+  <sys:String x:Key="ProfileSetting_ShiftDebounceMs" xml:space="preserve">Schalt-Entprellung</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSlots" xml:space="preserve">H-Schaltung Gänge</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplate" xml:space="preserve">Getriebevorlage</sys:String>
+  <sys:String x:Key="Shifter_LayoutTemplateHint" xml:space="preserve">Wählt ein PKW- oder LKW-Schaltlayout. Bei aktivierter automatischer Tastenbelegung werden freie Controller-Tasten sofort zugewiesen.</sys:String>
+  <sys:String x:Key="Shifter_ApplyTemplate" xml:space="preserve">Vorlage anwenden</sys:String>
+  <sys:String x:Key="Shifter_Layout_5Speed" xml:space="preserve">5-Gang (R, 1–5)</sys:String>
+  <sys:String x:Key="Shifter_Layout_6Speed" xml:space="preserve">6-Gang (R, 1–6)</sys:String>
+  <sys:String x:Key="Shifter_Layout_7Speed" xml:space="preserve">7-Gang (R, 1–7)</sys:String>
+  <sys:String x:Key="Shifter_Layout_8Speed" xml:space="preserve">8-Gang (R, 1–8)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck12" xml:space="preserve">LKW 12-Gang (R, 1–6 + Range)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Truck16" xml:space="preserve">LKW 16 / 18-Gang (R, C, 1–6 + Range &amp; Splitter)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct12" xml:space="preserve">Direkt 12-Gang (R, 1–12)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct16" xml:space="preserve">Direkt 16-Gang (R, 1–16)</sys:String>
+  <sys:String x:Key="Shifter_Layout_Direct18" xml:space="preserve">Direkt 18-Gang (R, 1–18)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHeader" xml:space="preserve">Range &amp; Splitter (LKW)</sys:String>
+  <sys:String x:Key="Shifter_ModifiersHint" xml:space="preserve">Optionale Umschalter oder Halteschalter auf eigenen virtuellen Tasten für LKW-Getriebe (ETS2, ATS, BeamNG).</sys:String>
+  <sys:String x:Key="Shifter_RangeTitle" xml:space="preserve">Range (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_SplitterTitle" xml:space="preserve">Splitter (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Toggle" xml:space="preserve">Umschalten (LO / HI)</sys:String>
+  <sys:String x:Key="Shifter_ModifierMode_Hold" xml:space="preserve">Halten</sys:String>
+  <sys:String x:Key="Shifter_ZeroUnassignedTip" xml:space="preserve">0 = nicht zugewiesen. Ausgabetasten 3–128.</sys:String>
+  <sys:String x:Key="Shifter_AddSlot" xml:space="preserve">+ Gang hinzufügen</sys:String>
+  <sys:String x:Key="Shifter_ClearButtons" xml:space="preserve">Ausgabetasten leeren</sys:String>
+  <sys:String x:Key="Shifter_ColOutputButton" xml:space="preserve">Taste (0 = aus)</sys:String>
+  <sys:String x:Key="Shifter_DirectionTip" xml:space="preserve">Klicken, um zwischen Rückwärtsgang (R, vor Neutral) und Vorwärtsgang (F, nach Neutral) zu wechseln.</sys:String>
+  <sys:String x:Key="Shifter_ButtonUnassigned" xml:space="preserve">Nicht zugewiesen (0)</sys:String>
+  <sys:String x:Key="Shifter_ButtonOutOfRange" xml:space="preserve">Taste muss 0 (aus) oder 3–{0} sein.</sys:String>
+  <sys:String x:Key="Shifter_ButtonConflictFormat" xml:space="preserve">Taste {0} wird bereits verwendet von: {1}</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeEnabled" xml:space="preserve">LKW Range aktiviert</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeKey" xml:space="preserve">LKW Range-Taste</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeButton" xml:space="preserve">LKW Range-Ausgabetaste</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterRangeMode" xml:space="preserve">LKW Range-Schaltmodus</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterEnabled" xml:space="preserve">LKW Splitter aktiviert</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterKey" xml:space="preserve">LKW Splitter-Taste</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterButton" xml:space="preserve">LKW Splitter-Ausgabetaste</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterSplitterMode" xml:space="preserve">LKW Splitter-Schaltmodus</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMs" xml:space="preserve">Neutralpause beim Gangwechsel (ms)</sys:String>
+  <sys:String x:Key="Shifter_NeutralGapMsHint" xml:space="preserve">Kurze Pause im Leerlauf beim direkten Wechsel zwischen zwei Gängen (0 = sofort; 30–60 ms helfen bei BeamNG, AC und ETS2).</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitter" xml:space="preserve">Range &amp; Splitter automatisch umschalten (Sequenziell → H-Schaltung)</sys:String>
+  <sys:String x:Key="Shifter_AutoRangeSplitterHint" xml:space="preserve">Hoch- und Runterschalten durchlaufen automatisch LO/HI-Range- und Splitter-Kombinationen (z. B. 1L → 1H → ... → 6H → 7L).</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterNeutralGapMs" xml:space="preserve">Neutralpause beim Gangwechsel</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoRangeSplitter" xml:space="preserve">Range &amp; Splitter automatisch umschalten</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggle" xml:space="preserve">Automatische Ausgabetasten</sys:String>
+  <sys:String x:Key="Shifter_AutoButtonsToggleHint" xml:space="preserve">Weist automatisch freie Controller-Tasten zu (überspringt reservierte Tasten 1–2 und benutzerdefinierte virtuelle Tasten). Deaktivieren, um Tastennummern oder einzelne Slots manuell anzupassen.</sys:String>
+  <sys:String x:Key="Shifter_KeysHeader" xml:space="preserve">Gang-Tastenbelegung</sys:String>
+  <sys:String x:Key="Shifter_PreviewHint" xml:space="preserve">Drücke deine zugewiesenen Schalt- oder Gangtasten, um das Layout zu testen.</sys:String>
+  <sys:String x:Key="ProfileSetting_HShifterAutoButtons" xml:space="preserve">Automatische H-Schaltung-Ausgabetasten</sys:String>
+  <sys:String x:Key="Shifter_AdvancedHeader" xml:space="preserve">Erweiterte Einstellungen</sys:String>
+  <sys:String x:Key="Shifter_ShiftKeysFormat" xml:space="preserve">Runterschalten: {0}  ·  Hochschalten: {1}</sys:String>
+  <sys:String x:Key="Shifter_NeutralKeyLabel" xml:space="preserve">Leerlauf-Taste (N)</sys:String>
 </ResourceDictionary>

@@ -129,7 +129,7 @@ public partial class OutputTestView : UserControl
         if (_runtime == null && App.Services is { IsPreviewMode: false } services && services.RuntimeSession is IOutputTestSession)
             Initialize(services.RuntimeSession, services.LocalizationManager,
                 () => services.Output.SelectedOutputMode, OutputTestSoundFactory.Create(),
-                () => services.ProfileSession.ResolvedProfile.VirtualButtons);
+                () => ReadAssignableButtons(services.ProfileSession.ResolvedProfile, services.LocalizationManager));
         UpdateVisibility();
     }
 
@@ -227,6 +227,31 @@ public partial class OutputTestView : UserControl
         ActionBox.SelectedIndex = actionIndex;
         ModeBox.ItemsSource = new[] { Text("OutputTest_Once"), Text("OutputTest_Repeat") };
         ModeBox.SelectedIndex = modeIndex;
+    }
+
+    private static IReadOnlyList<VirtualButtonBinding> ReadAssignableButtons(ResolvedProfile profile, ILocalizationManager localization)
+    {
+        var shifterSlots = ShifterProcessor.GetActiveSlots(profile);
+        bool hasRange = profile.ShifterMode != ShifterMode.Sequential && profile.HShifterRangeEnabled && profile.HShifterRangeButton >= ShifterDefaults.FirstGearButton;
+        bool hasSplitter = profile.ShifterMode != ShifterMode.Sequential && profile.HShifterSplitterEnabled && profile.HShifterSplitterButton >= ShifterDefaults.FirstGearButton;
+        if (shifterSlots.Count == 0 && !hasRange && !hasSplitter) return profile.VirtualButtons;
+
+        var list = new List<VirtualButtonBinding>(shifterSlots.Count + 2 + profile.VirtualButtons.Length);
+        foreach (var slot in shifterSlots)
+        {
+            if (slot.Button < ShifterDefaults.FirstGearButton) continue;
+            string code = ShifterDefaults.SlotCode(slot);
+            string label = string.Equals(code, "R", StringComparison.OrdinalIgnoreCase)
+                ? localization.GetString("Shifter_Gear_Reverse", "Reverse (R)")
+                : string.Format(localization.GetString("Shifter_Gear_NumberFormat", "Gear {0}"), code);
+            list.Add(new VirtualButtonBinding(label, slot.Key, slot.Button));
+        }
+        if (hasRange)
+            list.Add(new VirtualButtonBinding(localization.GetString("Shifter_RangeTitle", "Range"), profile.HShifterRangeKey, profile.HShifterRangeButton));
+        if (hasSplitter)
+            list.Add(new VirtualButtonBinding(localization.GetString("Shifter_SplitterTitle", "Splitter"), profile.HShifterSplitterKey, profile.HShifterSplitterButton));
+        list.AddRange(profile.VirtualButtons);
+        return list;
     }
 
     private string Text(string key) => (_localization ?? App.Services?.LocalizationManager)?.GetString(key) ?? key;
