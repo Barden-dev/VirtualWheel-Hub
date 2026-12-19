@@ -238,6 +238,7 @@ namespace SimRacingHub.Application.Runtime
                 _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys(), shifterButtons) == null;
                 _validShifter = ShifterProcessor.Validate(profile, 128, profile.GetReservedNonShifterKeys(),
                     profile.VirtualButtons.Where(b => b != null).Select(b => b.Button)) == null;
+                _output.ConfigureAxes(profile.GetOutputAxisMap());
                 if (_output.HasFeeder) _output.UpdateReport(new(16384, 0, 0, default));
                 _currentProfile = profile;
                 _currentContext = context;
@@ -266,8 +267,8 @@ namespace SimRacingHub.Application.Runtime
                 _faultStop = false;
                 _faultMessage = null;
                 CancellationToken token = _cts.Token;
-                _pollingTask = StartRuntimeTask(() => PollingLoop(token), token);
-                _vJoyTask = StartRuntimeTask(() => VJoyLoop(token), token);
+                _pollingTask = StartRuntimeTask(() => PollingLoop(token), token, ThreadPriority.AboveNormal);
+                _vJoyTask = StartRuntimeTask(() => VJoyLoop(token), token, ThreadPriority.AboveNormal);
                 StartRuntimeExtensions(token);
             }
 
@@ -402,6 +403,7 @@ namespace SimRacingHub.Application.Runtime
                     _validVirtualButtons = VirtualButtonProcessor.Validate(profile.VirtualButtons, 128, profile.GetReservedVirtualButtonKeys(), startShifterButtons) == null;
                     _validShifter = ShifterProcessor.Validate(profile, 128, profile.GetReservedNonShifterKeys(),
                         profile.VirtualButtons.Where(b => b != null).Select(b => b.Button)) == null;
+                    _output.ConfigureAxes(profile.GetOutputAxisMap());
                     if (_output.HasFeeder) _output.UpdateReport(new(16384, 0, 0, default));
                     _currentProfile = profile;
                     _currentContext = context;
@@ -482,8 +484,8 @@ namespace SimRacingHub.Application.Runtime
                 _faultStop = false;
                 _faultMessage = null;
                 CancellationToken token = _cts.Token;
-                _pollingTask = StartRuntimeTask(() => PollingLoop(token), token);
-                _vJoyTask = StartRuntimeTask(() => VJoyLoop(token), token);
+                _pollingTask = StartRuntimeTask(() => PollingLoop(token), token, ThreadPriority.AboveNormal);
+                _vJoyTask = StartRuntimeTask(() => VJoyLoop(token), token, ThreadPriority.AboveNormal);
                 StartRuntimeExtensions(token);
 
                 AppLogger.Instance.LogInfo("vWheel Hub started successfully");
@@ -561,8 +563,8 @@ namespace SimRacingHub.Application.Runtime
 
             lock (_stateLock)
             {
-                profile = options.Profile ?? _currentProfile;
-                context = options.Context ?? _currentContext;
+                profile = options.Profile ?? _profileSession?.ResolvedProfile ?? _currentProfile;
+                context = options.Context ?? _profileSession?.LoadedContext ?? _currentContext;
             }
 
             if (profile == null && _profileSession != null)
@@ -776,9 +778,17 @@ namespace SimRacingHub.Application.Runtime
             }
         }
 
-        private static Task StartRuntimeTask(Action action, CancellationToken token)
+        private static Task StartRuntimeTask(Action action, CancellationToken token, ThreadPriority priority = ThreadPriority.Normal)
         {
-            return Task.Factory.StartNew(action, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            return Task.Factory.StartNew(() =>
+            {
+                if (priority != ThreadPriority.Normal)
+                {
+                    try { Thread.CurrentThread.Priority = priority; }
+                    catch { }
+                }
+                action();
+            }, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
 
         private void PollingLoop(CancellationToken token)
@@ -847,34 +857,31 @@ namespace SimRacingHub.Application.Runtime
             RunCustomBackgroundIteration(actualDtSeconds, ref handled, ref customTargetTicks);
             if (handled) return customTargetTicks;
 
-            lock (_stateLock)
+            if (SuppressDrivingForOutputTest())
             {
-                if (SuppressDrivingForOutputTest())
-                {
-                    // Base runtime computes input in this loop; the output writer never consumes mouse delta.
-                    _inputSource.ConsumeDeltaX();
-                    return Math.Max(1, Stopwatch.Frequency / 100);
-                }
-                ResolvedProfile? profile;
-                IGameIntegration? integration;
-                lock (_stateLock) { profile = _currentProfile; integration = _activeIntegration; }
-                if (profile == null) return Math.Max(1, Stopwatch.Frequency / 100);
-                long now = Stopwatch.GetTimestamp();
-                if (integration != null && now - _lastDetectorCheckTicks >= Stopwatch.Frequency / 4)
-                {
-                    _lastDetectorCheckTicks = now;
-                    lock (integration.Detector) integration.Detector.Update();
-                }
-                ProcessTick(actualDtSeconds);
-                long currentMs = Environment.TickCount64;
-                if (currentMs - _lastSnapshotTicks >= SnapshotIntervalMs)
-                {
-                    _lastSnapshotTicks = currentMs;
-                    PublishSnapshot();
-                }
-                int rate = Math.Clamp(profile.PollingRate > 0 ? profile.PollingRate : 1000, 50, 1000);
-                return Math.Max(1, Stopwatch.Frequency / rate);
+                // Base runtime computes input in this loop; the output writer never consumes mouse delta.
+                _inputSource.ConsumeDeltaX();
+                return Math.Max(1, Stopwatch.Frequency / 100);
             }
+            ResolvedProfile? profile;
+            IGameIntegration? integration;
+            lock (_stateLock) { profile = _currentProfile; integration = _activeIntegration; }
+            if (profile == null) return Math.Max(1, Stopwatch.Frequency / 100);
+            long now = Stopwatch.GetTimestamp();
+            if (integration != null && now - _lastDetectorCheckTicks >= Stopwatch.Frequency / 4)
+            {
+                _lastDetectorCheckTicks = now;
+                lock (integration.Detector) integration.Detector.Update();
+            }
+            ProcessTick(actualDtSeconds);
+            long currentMs = Environment.TickCount64;
+            if (currentMs - _lastSnapshotTicks >= SnapshotIntervalMs)
+            {
+                _lastSnapshotTicks = currentMs;
+                PublishSnapshot();
+            }
+            int rate = Math.Clamp(profile.PollingRate > 0 ? profile.PollingRate : 1000, 50, 1000);
+            return Math.Max(1, Stopwatch.Frequency / rate);
         }
 
         private void VJoyLoop(CancellationToken token)
@@ -924,11 +931,12 @@ namespace SimRacingHub.Application.Runtime
             lock (_stateLock)
             {
                 if (_faultStop) return false;
+                var profile = _currentProfile;
+                if (profile != null) _output.ConfigureAxes(profile.GetOutputAxisMap());
                 if (WriteOutputTestIfNeeded()) return !_faultStop;
                 long now = Stopwatch.GetTimestamp();
                 double elapsed = _lastUserButtonTicks == 0 ? 0 : (now - _lastUserButtonTicks) / (double)Stopwatch.Frequency;
                 _lastUserButtonTicks = now;
-                var profile = _currentProfile;
                 bool focusSuspended = profile != null && _focusGate.Update(_activeIntegration?.Detector?.IsForeground, profile, _inputSource, enabled: profile.PauseControlsOnFocusLoss);
                 bool extraFocusSuspended = false;
                 bool inMenu = true;

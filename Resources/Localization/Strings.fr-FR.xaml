@@ -782,6 +782,7 @@ Fermez les jeux et les mangeoires. Des droits d'administrateur et un pilote ou u
   <sys:String x:Key="Output_ButtonsKey" xml:space="preserve">Clé</sys:String>
   <sys:String x:Key="Output_ButtonsNumber" xml:space="preserve">Bouton</sys:String>
   <sys:String x:Key="Output_Axis" xml:space="preserve">Axe</sys:String>
+  <sys:String x:Key="Output_Channel" xml:space="preserve">Canal</sys:String>
   <sys:String x:Key="Output_Invert" xml:space="preserve">Inverser</sys:String>
   <sys:String x:Key="OutputTest_NoProfileButtons" xml:space="preserve">Ajoutez un bouton virtuel dans Key Bindings, puis sélectionnez-le ici.</sys:String>
   <sys:String x:Key="Output_ButtonsKeyConflict" xml:space="preserve">Non appliqué : {0} est déjà affecté à une autre action. Choisissez une autre clé.</sys:String>
@@ -841,6 +842,10 @@ Fermez les jeux et les mangeoires. Des droits d'administrateur et un pilote ou u
   <sys:String x:Key="ProfileSetting_ClutchDecay">Temps de relâchement d'embrayage</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Gamma d'embrayage</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Minimum de sortie d'embrayage</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Canal de sortie de direction</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Canal de sortie d'accélérateur</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Canal de sortie de frein</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Canal de sortie d'embrayage</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Maximum de sortie d'embrayage</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Inverser l'embrayage</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Embrayage · touche 1</sys:String>

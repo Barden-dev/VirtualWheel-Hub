@@ -84,6 +84,7 @@ internal sealed class OutputTestSession : IOutputTestSession
         lock (_stateLock)
         {
             if (!_isRunning() || !_output.HasFeeder) throw new InvalidOperationException("Start the hub before testing output.");
+            if (_readProfile() is { } activeProfile) _output.ConfigureAxes(activeProfile.GetOutputAxisMap());
             var capabilities = _output.TestCapabilities;
             if (!Enum.IsDefined(action) ||
                 (action == OutputTestAction.Clutch && !capabilities.SupportsClutch) ||

@@ -782,6 +782,7 @@
   <x:String x:Key="Output_ButtonsKey">Клавиша</x:String>
   <x:String x:Key="Output_ButtonsNumber">Кнопка</x:String>
   <x:String x:Key="Output_Axis">Ось</x:String>
+  <x:String x:Key="Output_Channel">Канал</x:String>
   <x:String x:Key="Output_Invert">Инверсия</x:String>
   <x:String x:Key="OutputTest_NoProfileButtons">Добавьте виртуальную кнопку в разделе «Клавиши», затем выберите её здесь.</x:String>
   <x:String x:Key="Output_ButtonsKeyConflict">Не применено: {0} уже назначена другому действию. Выберите другую клавишу.</x:String>
@@ -841,6 +842,10 @@
   <sys:String x:Key="ProfileSetting_ClutchDecay">Время отпускания сцепления</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Нелинейность сцепления</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Минимум оси сцепления</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Канал оси руля</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Канал оси газа</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Канал оси тормоза</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Канал оси сцепления</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Максимум оси сцепления</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Инверсия сцепления</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Сцепление · клавиша 1</sys:String>

@@ -782,6 +782,7 @@ Cerrar juegos y comederos. Es posible que se necesiten derechos de administrador
   <sys:String x:Key="Output_ButtonsKey" xml:space="preserve">clave</sys:String>
   <sys:String x:Key="Output_ButtonsNumber" xml:space="preserve">Botón</sys:String>
   <sys:String x:Key="Output_Axis" xml:space="preserve">eje</sys:String>
+  <sys:String x:Key="Output_Channel" xml:space="preserve">Canal</sys:String>
   <sys:String x:Key="Output_Invert" xml:space="preserve">invertir</sys:String>
   <sys:String x:Key="OutputTest_NoProfileButtons" xml:space="preserve">Agregue un botón virtual en las combinaciones de teclas y luego selecciónelo aquí.</sys:String>
   <sys:String x:Key="Output_ButtonsKeyConflict" xml:space="preserve">No aplicado: {0} ya está asignado a otra acción. Elija otra clave.</sys:String>
@@ -841,6 +842,10 @@ Cerrar juegos y comederos. Es posible que se necesiten derechos de administrador
   <sys:String x:Key="ProfileSetting_ClutchDecay">Tiempo de liberación del embrague</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Gamma del embrague</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Mínimo de salida del embrague</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Canal de salida de dirección</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Canal de salida del acelerador</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Canal de salida del freno</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Canal de salida del embrague</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Máximo de salida del embrague</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Invertir embrague</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Embrague · tecla 1</sys:String>

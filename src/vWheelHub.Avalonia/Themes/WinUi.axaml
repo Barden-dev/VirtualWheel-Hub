@@ -24,6 +24,12 @@
   <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#3B3B3B"/>
   <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#303030"/>
   <SolidColorBrush x:Key="ButtonBorderBrush" Color="#454545"/>
+  <SolidColorBrush x:Key="ComboBoxBackground" Color="#343434"/>
+  <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#3B3B3B"/>
+  <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#303030"/>
+  <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#3E3E3E"/>
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4E4E4E"/>
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#454545"/>
  </ResourceDictionary></Styles.Resources>
  <Style Selector="Window"><Setter Property="FontFamily" Value="{OnPlatform Windows='Segoe UI', Default='fonts:Inter', x:TypeArguments=FontFamily}"/><Setter Property="FontSize" Value="14"/><Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Style>
  <Style Selector="ToggleSwitch"><Setter Property="Theme" Value="{StaticResource HubToggleSwitch}"/></Style>
@@ -62,6 +68,7 @@
  <Style Selector="Button.hub-axis"><Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/><Setter Property="CornerRadius" Value="4"/></Style>
  <Style Selector="Button.hub-axis:pointerover"><Setter Property="Background" Value="#383838"/></Style>
  <Style Selector="NumericUpDown"><Setter Property="controls:NumericInputBehavior.Enabled" Value="True"/><Setter Property="MinWidth" Value="150"/><Setter Property="MinHeight" Value="32"/><Setter Property="FontSize" Value="13"/><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/><Setter Property="CornerRadius" Value="4"/></Style>
+ <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="4"/></Style>
  <Style Selector="NumericUpDown /template/ TextBox"><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/><Setter Property="CornerRadius" Value="4"/></Style>
  <Style Selector="Expander /template/ ToggleButton"><Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/></Style>
  <Style Selector="controls|ResponseCurveControl"><Setter Property="BackgroundBrush" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}"/><Setter Property="CurveBrush" Value="{DynamicResource SystemAccentColorBrush}"/></Style>

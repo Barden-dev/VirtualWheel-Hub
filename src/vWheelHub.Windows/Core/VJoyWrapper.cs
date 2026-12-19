@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Threading;
+using SimRacingHub.Models;
 
 namespace SimRacingHub.Core
 {
@@ -156,18 +157,62 @@ namespace SimRacingHub.Core
 
         private string CleanupKey => $"vjoy-device-{_id}";
 
+        private OutputAxisMap _axes = OutputAxisMap.Default;
+        private byte _existingAxesMask;
         private bool _hasClutchAxis;
+        private bool _needsUnmappedCenter = true;
 
-        public OutputTestCapabilities TestCapabilities => new(Math.Clamp(GetButtonCount(_id), 0, 128), CheckAxisExists(_id, HID_USAGE_RZ));
+        public static uint ToHidUsage(VirtualOutputAxis axis) => axis switch
+        {
+            VirtualOutputAxis.X => HID_USAGE_X,
+            VirtualOutputAxis.Y => HID_USAGE_Y,
+            VirtualOutputAxis.Z => HID_USAGE_Z,
+            VirtualOutputAxis.Rx => HID_USAGE_RX,
+            VirtualOutputAxis.Ry => HID_USAGE_RY,
+            VirtualOutputAxis.Rz => HID_USAGE_RZ,
+            VirtualOutputAxis.Slider0 => HID_USAGE_SL0,
+            VirtualOutputAxis.Slider1 => HID_USAGE_SL1,
+            _ => HID_USAGE_X
+        };
+
+        public void ConfigureAxes(OutputAxisMap axes)
+        {
+            var normalized = axes.Normalized();
+            if (normalized == _axes) return;
+            _axes = normalized;
+            _needsUnmappedCenter = true;
+            if (_existingAxesMask != 0)
+            {
+                _hasClutchAxis = HasAxis(_axes.Clutch);
+                if (IsConnected) CenterUnmappedAxes();
+            }
+        }
+
+        private bool HasAxis(VirtualOutputAxis axis) => (_existingAxesMask & (1 << (int)axis)) != 0;
+
+        private bool CenterUnmappedAxes()
+        {
+            bool ok = true;
+            foreach (var axis in OutputAxisMap.AllAxes)
+            {
+                if (!_axes.Contains(axis) && HasAxis(axis))
+                    ok &= SetAxis(16384, _id, ToHidUsage(axis));
+            }
+            if (ok) _needsUnmappedCenter = false;
+            return ok;
+        }
+
+        public OutputTestCapabilities TestCapabilities => new(Math.Clamp(GetButtonCount(_id), 0, 128), CheckAxisExists(_id, ToHidUsage(_axes.Clutch)));
 
         public bool UpdateTestReport(OutputTestReport report)
         {
             try
             {
-                bool ok = SetAxis(report.Steer, _id, HID_USAGE_X);
-                ok &= SetAxis(report.Gas, _id, HID_USAGE_Y);
-                ok &= SetAxis(report.Brake, _id, HID_USAGE_Z);
-                if (_hasClutchAxis) ok &= SetAxis(report.Clutch, _id, HID_USAGE_RZ);
+                bool ok = SetAxis(report.Steer, _id, ToHidUsage(_axes.Steer));
+                ok &= SetAxis(report.Gas, _id, ToHidUsage(_axes.Gas));
+                ok &= SetAxis(report.Brake, _id, ToHidUsage(_axes.Brake));
+                if (_hasClutchAxis) ok &= SetAxis(report.Clutch, _id, ToHidUsage(_axes.Clutch));
+                if (_needsUnmappedCenter) ok &= CenterUnmappedAxes();
                 int buttons = Math.Clamp(GetButtonCount(_id), 0, 128);
                 for (int i = 1; i <= buttons; i++) ok &= SetBtn(report.Button == i, _id, (byte)i);
                 if (ok) { _lastButtons = new OutputButtons().With(report.Button); Volatile.Write(ref _consecutiveFailures, 0); }
@@ -214,7 +259,15 @@ namespace SimRacingHub.Core
             {
                 if (!AcquireVJD(_id)) return false;
 
-                _hasClutchAxis = CheckAxisExists(_id, HID_USAGE_RZ);
+                byte mask = 0;
+                foreach (var axis in OutputAxisMap.AllAxes)
+                {
+                    if (CheckAxisExists(_id, ToHidUsage(axis))) mask |= (byte)(1 << (int)axis);
+                }
+                _existingAxesMask = mask;
+                _hasClutchAxis = HasAxis(_axes.Clutch);
+                _needsUnmappedCenter = true;
+                CenterUnmappedAxes();
                 CrashSafety.Register(CleanupKey, Release);
                 Volatile.Write(ref _consecutiveFailures, 0);
                 _lastError = null;
@@ -229,8 +282,10 @@ namespace SimRacingHub.Core
 
             try
             {
+                _needsUnmappedCenter = true;
                 if (GetDeviceStatus(_id) == VJD_STAT_OWN) UpdateTestReport(OutputTestReport.Neutral);
                 RelinquishVJD(_id);
+                _existingAxesMask = 0;
             }
             catch (Exception ex)
             {
@@ -259,10 +314,11 @@ namespace SimRacingHub.Core
 
             try
             {
-                ok = SetAxis(report.Steer, _id, HID_USAGE_X);
-                ok &= SetAxis(report.Gas, _id, HID_USAGE_Y);
-                ok &= SetAxis(report.Brake, _id, HID_USAGE_Z);
-                if (_hasClutchAxis) ok &= SetAxis(report.Clutch, _id, HID_USAGE_RZ);
+                ok = SetAxis(report.Steer, _id, ToHidUsage(_axes.Steer));
+                ok &= SetAxis(report.Gas, _id, ToHidUsage(_axes.Gas));
+                ok &= SetAxis(report.Brake, _id, ToHidUsage(_axes.Brake));
+                if (_hasClutchAxis) ok &= SetAxis(report.Clutch, _id, ToHidUsage(_axes.Clutch));
+                if (_needsUnmappedCenter) ok &= CenterUnmappedAxes();
                 ok &= SetBtn(report.Buttons.IsDown(1), _id, 1);
                 ok &= SetBtn(report.Buttons.IsDown(2), _id, 2);
                 for (int button = 3; button <= 128; button++)

@@ -97,6 +97,9 @@ namespace SimRacingHub.Application.Features.Output
             OutputDeviceMode.Xbox360
         };
 
+        public IReadOnlyList<string> OutputAxisLabels { get; } =
+            Array.ConvertAll(OutputAxisMap.AllAxes, OutputAxisMap.FormatLabel);
+
         public bool IsVJoySupported => _platformCapabilities.SupportsVJoy;
         public bool IsViGEmSupported => _platformCapabilities.SupportsViGEm;
         public bool IsUInputSupported => _platformCapabilities.SupportsUInput;
@@ -116,6 +119,107 @@ namespace SimRacingHub.Application.Features.Output
                 }
             }
         }
+
+        #region Output Axis Channel Mapping
+
+        public VirtualOutputAxis? OutSteerAxis
+        {
+            get => CurrentProfile?.OutSteerAxis;
+            set { if (value.HasValue) AssignOutputAxis(0, value.Value); }
+        }
+
+        public VirtualOutputAxis? OutGasAxis
+        {
+            get => CurrentProfile?.OutGasAxis;
+            set { if (value.HasValue) AssignOutputAxis(1, value.Value); }
+        }
+
+        public VirtualOutputAxis? OutBrakeAxis
+        {
+            get => CurrentProfile?.OutBrakeAxis;
+            set { if (value.HasValue) AssignOutputAxis(2, value.Value); }
+        }
+
+        public VirtualOutputAxis? OutClutchAxis
+        {
+            get => CurrentProfile?.OutClutchAxis;
+            set { if (value.HasValue) AssignOutputAxis(3, value.Value); }
+        }
+
+        public VirtualOutputAxis EffectiveOutSteerAxis => CurrentProfile?.OutSteerAxis ?? ResolvedProfile?.OutSteerAxis ?? VirtualOutputAxis.X;
+        public VirtualOutputAxis EffectiveOutGasAxis => CurrentProfile?.OutGasAxis ?? ResolvedProfile?.OutGasAxis ?? VirtualOutputAxis.Y;
+        public VirtualOutputAxis EffectiveOutBrakeAxis => CurrentProfile?.OutBrakeAxis ?? ResolvedProfile?.OutBrakeAxis ?? VirtualOutputAxis.Z;
+        public VirtualOutputAxis EffectiveOutClutchAxis => CurrentProfile?.OutClutchAxis ?? ResolvedProfile?.OutClutchAxis ?? VirtualOutputAxis.Rz;
+
+        public int EffectiveOutSteerAxisIndex
+        {
+            get => (int)EffectiveOutSteerAxis;
+            set { if (value is >= 0 and < 8) AssignOutputAxis(0, (VirtualOutputAxis)value); }
+        }
+
+        public int EffectiveOutGasAxisIndex
+        {
+            get => (int)EffectiveOutGasAxis;
+            set { if (value is >= 0 and < 8) AssignOutputAxis(1, (VirtualOutputAxis)value); }
+        }
+
+        public int EffectiveOutBrakeAxisIndex
+        {
+            get => (int)EffectiveOutBrakeAxis;
+            set { if (value is >= 0 and < 8) AssignOutputAxis(2, (VirtualOutputAxis)value); }
+        }
+
+        public int EffectiveOutClutchAxisIndex
+        {
+            get => (int)EffectiveOutClutchAxis;
+            set { if (value is >= 0 and < 8) AssignOutputAxis(3, (VirtualOutputAxis)value); }
+        }
+
+        private void AssignOutputAxis(int slot, VirtualOutputAxis target)
+        {
+            if (CurrentProfile == null || !Enum.IsDefined(target)) return;
+            var current = new[] { EffectiveOutSteerAxis, EffectiveOutGasAxis, EffectiveOutBrakeAxis, EffectiveOutClutchAxis };
+            var previous = current[slot];
+            if (previous == target) return;
+
+            using var edit = _profileSession.BeginEditGroup(nameof(AssignOutputAxis));
+            int conflict = Array.IndexOf(current, target);
+            SetAxisOnProfile(CurrentProfile, slot, target);
+            if (conflict >= 0 && conflict != slot)
+            {
+                SetAxisOnProfile(CurrentProfile, conflict, previous);
+            }
+            NotifyOutputAxisProperties();
+        }
+
+        private static void SetAxisOnProfile(Profile profile, int slot, VirtualOutputAxis axis)
+        {
+            switch (slot)
+            {
+                case 0: profile.OutSteerAxis = axis; break;
+                case 1: profile.OutGasAxis = axis; break;
+                case 2: profile.OutBrakeAxis = axis; break;
+                case 3: profile.OutClutchAxis = axis; break;
+            }
+        }
+
+        private void NotifyOutputAxisProperties()
+        {
+            OnPropertyChanged(nameof(OutSteerAxis));
+            OnPropertyChanged(nameof(OutGasAxis));
+            OnPropertyChanged(nameof(OutBrakeAxis));
+            OnPropertyChanged(nameof(OutClutchAxis));
+            OnPropertyChanged(nameof(EffectiveOutSteerAxis));
+            OnPropertyChanged(nameof(EffectiveOutGasAxis));
+            OnPropertyChanged(nameof(EffectiveOutBrakeAxis));
+            OnPropertyChanged(nameof(EffectiveOutClutchAxis));
+            OnPropertyChanged(nameof(EffectiveOutSteerAxisIndex));
+            OnPropertyChanged(nameof(EffectiveOutGasAxisIndex));
+            OnPropertyChanged(nameof(EffectiveOutBrakeAxisIndex));
+            OnPropertyChanged(nameof(EffectiveOutClutchAxisIndex));
+        }
+
+        #endregion
 
         #region Steering Axis Calibration
 
@@ -459,6 +563,12 @@ namespace SimRacingHub.Application.Features.Output
                         OnPropertyChanged(nameof(VirtualButtonLimit));
                         RefreshVirtualButtons();
                         break;
+                    case nameof(Profile.OutSteerAxis):
+                    case nameof(Profile.OutGasAxis):
+                    case nameof(Profile.OutBrakeAxis):
+                    case nameof(Profile.OutClutchAxis):
+                        NotifyOutputAxisProperties();
+                        break;
                     case nameof(Profile.OutSteerMin):
                         OnPropertyChanged(nameof(OutSteerMin));
                         OnPropertyChanged(nameof(EffectiveOutSteerMin));
@@ -523,6 +633,7 @@ namespace SimRacingHub.Application.Features.Output
             OnPropertyChanged(nameof(VJoyWheelCompatibility));
             OnPropertyChanged(nameof(UseHubVJoyDevice));
             if (_vJoyInventory != null) DisplayVJoyInventory(_vJoyInventory);
+            NotifyOutputAxisProperties();
             OnPropertyChanged(nameof(OutSteerMin));
             OnPropertyChanged(nameof(OutSteerMax));
             OnPropertyChanged(nameof(InvertSteering));
@@ -691,6 +802,12 @@ namespace SimRacingHub.Application.Features.Output
         {
             using var edit = _profileSession.BeginEditGroup(nameof(ResetCalibration));
             if (CurrentProfile == null) return;
+
+            var defaults = ProfileDefaults.CreateDefault(_profileSession.LoadedContext?.Game ?? "Universal");
+            CurrentProfile.OutSteerAxis = defaults.OutSteerAxis ?? VirtualOutputAxis.X;
+            CurrentProfile.OutGasAxis = defaults.OutGasAxis ?? VirtualOutputAxis.Y;
+            CurrentProfile.OutBrakeAxis = defaults.OutBrakeAxis ?? VirtualOutputAxis.Z;
+            CurrentProfile.OutClutchAxis = defaults.OutClutchAxis ?? VirtualOutputAxis.Rz;
 
             CurrentProfile.OutSteerMin = 0;
             CurrentProfile.OutSteerMax = 32768;

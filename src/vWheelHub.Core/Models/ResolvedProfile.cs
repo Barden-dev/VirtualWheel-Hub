@@ -44,6 +44,10 @@ namespace SimRacingHub.Models
         [ObservableProperty] private int _vJoyDeviceId = 1;
         [ObservableProperty] private bool _vJoyWheelCompatibility;
         [ObservableProperty] private bool _useHubVJoyDevice;
+        [ObservableProperty] private VirtualOutputAxis _outSteerAxis = VirtualOutputAxis.X;
+        [ObservableProperty] private VirtualOutputAxis _outGasAxis = VirtualOutputAxis.Y;
+        [ObservableProperty] private VirtualOutputAxis _outBrakeAxis = VirtualOutputAxis.Z;
+        [ObservableProperty] private VirtualOutputAxis _outClutchAxis = VirtualOutputAxis.Rz;
         [ObservableProperty] private int _outSteerMin;
         [ObservableProperty] private int _outSteerMax;
         [ObservableProperty] private int _outGasMin;
@@ -181,6 +185,9 @@ namespace SimRacingHub.Models
             }
         }
 
+        public OutputAxisMap GetOutputAxisMap() =>
+            new OutputAxisMap(OutSteerAxis, OutGasAxis, OutBrakeAxis, OutClutchAxis).Normalized();
+
         public void UpdateFrom(Profile p)
         {
             if (p.MouseSensitivity.HasValue) MouseSensitivity = p.MouseSensitivity.Value;
@@ -239,6 +246,10 @@ namespace SimRacingHub.Models
             if (p.HShifterNeutralGapMs.HasValue) HShifterNeutralGapMs = Math.Clamp(p.HShifterNeutralGapMs.Value, 0, ShifterDefaults.MaxNeutralGapMs);
             if (p.HShifterAutoRangeSplitter.HasValue) HShifterAutoRangeSplitter = p.HShifterAutoRangeSplitter.Value;
             if (p.HShifterAutoButtons.HasValue) HShifterAutoButtons = p.HShifterAutoButtons.Value;
+            if (p.OutSteerAxis.HasValue && Enum.IsDefined(p.OutSteerAxis.Value)) OutSteerAxis = p.OutSteerAxis.Value;
+            if (p.OutGasAxis.HasValue && Enum.IsDefined(p.OutGasAxis.Value)) OutGasAxis = p.OutGasAxis.Value;
+            if (p.OutBrakeAxis.HasValue && Enum.IsDefined(p.OutBrakeAxis.Value)) OutBrakeAxis = p.OutBrakeAxis.Value;
+            if (p.OutClutchAxis.HasValue && Enum.IsDefined(p.OutClutchAxis.Value)) OutClutchAxis = p.OutClutchAxis.Value;
             if (p.OutSteerMin.HasValue) OutSteerMin = p.OutSteerMin.Value;
             if (p.OutSteerMax.HasValue) OutSteerMax = p.OutSteerMax.Value;
             if (p.OutGasMin.HasValue) OutGasMin = p.OutGasMin.Value;
@@ -340,6 +351,10 @@ namespace SimRacingHub.Models
             HShifterNeutralGapMs = Math.Clamp(p.HShifterNeutralGapMs, 0, ShifterDefaults.MaxNeutralGapMs);
             HShifterAutoRangeSplitter = p.HShifterAutoRangeSplitter;
             HShifterAutoButtons = p.HShifterAutoButtons;
+            OutSteerAxis = Enum.IsDefined(p.OutSteerAxis) ? p.OutSteerAxis : VirtualOutputAxis.X;
+            OutGasAxis = Enum.IsDefined(p.OutGasAxis) ? p.OutGasAxis : VirtualOutputAxis.Y;
+            OutBrakeAxis = Enum.IsDefined(p.OutBrakeAxis) ? p.OutBrakeAxis : VirtualOutputAxis.Z;
+            OutClutchAxis = Enum.IsDefined(p.OutClutchAxis) ? p.OutClutchAxis : VirtualOutputAxis.Rz;
             OutSteerMin = p.OutSteerMin;
             OutSteerMax = p.OutSteerMax;
             OutGasMin = p.OutGasMin;
@@ -445,6 +460,10 @@ namespace SimRacingHub.Models
                 HShifterNeutralGapMs = HShifterNeutralGapMs,
                 HShifterAutoRangeSplitter = HShifterAutoRangeSplitter,
                 HShifterAutoButtons = HShifterAutoButtons,
+                OutSteerAxis = OutSteerAxis,
+                OutGasAxis = OutGasAxis,
+                OutBrakeAxis = OutBrakeAxis,
+                OutClutchAxis = OutClutchAxis,
                 OutSteerMin = OutSteerMin,
                 OutSteerMax = OutSteerMax,
                 OutGasMin = OutGasMin,

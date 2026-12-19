@@ -782,6 +782,7 @@ Feche jogos e alimentadores. Podem ser necessários direitos de administrador e 
   <sys:String x:Key="Output_ButtonsKey" xml:space="preserve">Chave</sys:String>
   <sys:String x:Key="Output_ButtonsNumber" xml:space="preserve">Botão</sys:String>
   <sys:String x:Key="Output_Axis" xml:space="preserve">Eixo</sys:String>
+  <sys:String x:Key="Output_Channel" xml:space="preserve">Canal</sys:String>
   <sys:String x:Key="Output_Invert" xml:space="preserve">Inverter</sys:String>
   <sys:String x:Key="OutputTest_NoProfileButtons" xml:space="preserve">Adicione um botão virtual em Key Bindings e selecione-o aqui.</sys:String>
   <sys:String x:Key="Output_ButtonsKeyConflict" xml:space="preserve">Não aplicado: {0} já está atribuído a outra ação. Escolha outra chave.</sys:String>
@@ -841,6 +842,10 @@ Feche jogos e alimentadores. Podem ser necessários direitos de administrador e 
   <sys:String x:Key="ProfileSetting_ClutchDecay">Tempo de liberação da embreagem</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Gamma da embreagem</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Mínimo de saída da embreagem</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Canal de saída da direção</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Canal de saída do acelerador</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Canal de saída do freio</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Canal de saída da embreagem</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Máximo de saída da embreagem</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Inverter embreagem</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Embreagem · tecla 1</sys:String>

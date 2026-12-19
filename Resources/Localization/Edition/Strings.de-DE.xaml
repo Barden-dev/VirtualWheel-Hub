@@ -3,6 +3,10 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
   <sys:String x:Key="Ui_897c55421a11" xml:space="preserve">Gas- und Bremsreaktion und Druckzeitpunkt.</sys:String>
   <sys:String x:Key="InputFix_Title" xml:space="preserve">LMU – Eingangskompatibilität</sys:String>
+  <sys:String x:Key="InputFix_PageDescription" xml:space="preserve">Prüfen Sie die Eingabekompatibilität der Simulatoren.</sys:String>
+  <sys:String x:Key="InputFix_SelectGame" xml:space="preserve">Zu konfigurierender Simulator</sys:String>
+  <sys:String x:Key="InputFix_NoSetupRequired" xml:space="preserve">Keine Eingabeeinrichtung erforderlich.</sys:String>
+  <sys:String x:Key="InputFix_OtherGameDescription" xml:space="preserve">Die virtuelle Steuerung funktioniert ohne Änderung von Spieldateien. Live-Spieldaten sind in PRO verfügbar.</sys:String>
   <sys:String x:Key="InputFix_Description" xml:space="preserve">Aktivieren Sie DirectInput Fallback für Eingangsraten bis zu 1000 Hz. Schließen Sie das Spiel, bevor Sie es anwenden. Die ursprüngliche Einstellungsdatei wird gesichert.</sys:String>
   <sys:String x:Key="InputFix_NotChecked" xml:space="preserve">Eingabeeinstellungen wurden nicht überprüft.</sys:String>
   <sys:String x:Key="InputFix_NotFound" xml:space="preserve">Die LMU-Steuerdatei wurde nicht gefunden.</sys:String>
@@ -36,7 +40,7 @@
   <sys:String x:Key="Offer_Front" xml:space="preserve">Vorderachse</sys:String>
   <sys:String x:Key="Offer_Rear" xml:space="preserve">Hinterachse</sys:String>
   <sys:String x:Key="Offer_Data" xml:space="preserve">Live-Spieldaten</sys:String>
-  <sys:String x:Key="Offer_DataTab" xml:space="preserve">Spielverbindung · PRO</sys:String>
+  <sys:String x:Key="Offer_DataTab" xml:space="preserve">Spielverbindung</sys:String>
   <sys:String x:Key="Offer_DataInfo" xml:space="preserve">Spieldaten ermöglichen eine automatische Fahrzeugauswahl und unterstützte Fahrassistenten.</sys:String>
   <sys:String x:Key="Offer_Prepare" xml:space="preserve">Spiel vorbereiten</sys:String>
   <sys:String x:Key="Offer_Menu" xml:space="preserve">Spielmenüs</sys:String>

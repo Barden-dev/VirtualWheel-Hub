@@ -782,6 +782,7 @@ Close games and feeders. Administrator rights and a driver or Windows restart ma
   <x:String x:Key="Output_ButtonsKey">Key</x:String>
   <x:String x:Key="Output_ButtonsNumber">Button</x:String>
   <x:String x:Key="Output_Axis">Axis</x:String>
+  <x:String x:Key="Output_Channel">Channel</x:String>
   <x:String x:Key="Output_Invert">Invert</x:String>
   <x:String x:Key="OutputTest_NoProfileButtons">Add a virtual button in Key Bindings, then select it here.</x:String>
   <x:String x:Key="Output_ButtonsKeyConflict">Not applied: {0} is already assigned to another action. Choose another key.</x:String>
@@ -841,6 +842,10 @@ Close games and feeders. Administrator rights and a driver or Windows restart ma
   <sys:String x:Key="ProfileSetting_ClutchDecay">Clutch release time</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Clutch gamma</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Clutch output minimum</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Steering output channel</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Throttle output channel</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Brake output channel</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Clutch output channel</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Clutch output maximum</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Invert clutch</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Clutch · key 1</sys:String>

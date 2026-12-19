@@ -31,93 +31,8 @@
                            FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
 
-            <Panel IsVisible="{Binding !IsDeviceSetupOpen}">
-                <Panel IsVisible="{Binding Readiness.NeedsAttention, FallbackValue=False}">
-                    <dashboard:DeviceReadinessNotice DataContext="{Binding Readiness}" />
-                </Panel>
-            </Panel>
-
-            <Panel IsVisible="{Binding IsDeviceSetupOpen}">
-                <Border DataContext="{ReflectionBinding DeviceSetup}" x:DataType="outputVm:OutputViewModel" Name="DeviceDiagnosticsCard" Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="16,14">
-                    <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Grid.Column="0" Spacing="2">
-                                <TextBlock Text="{DynamicResource Ui_a31428a467d6}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
-                                <TextBlock Text="{DynamicResource Ui_b608e3dfff6e}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                <Button Classes="accent" Name="CheckDiagnosticButton" Content="{DynamicResource Ui_e90fafd8ddef}" Command="{Binding CheckDiagnosticCommand}" IsEnabled="{Binding !IsCheckingDiagnostic}" Padding="12,6" CornerRadius="4" FontSize="11"/>
-                                <Button Name="CloseDeviceSetupButton" Content="×" ToolTip.Tip="{DynamicResource Common_Close}" Command="{ReflectionBinding $parent[Window].DataContext.Dashboard.CloseDeviceSetupCommand}"/>
-                            </StackPanel>
-                        </Grid>
-                        <StackPanel IsVisible="{Binding ShowVJoySettings}" Spacing="8">
-                            <StackPanel IsVisible="{Binding !Readiness.IsOutputReady}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Name="PrepareWheelButton" Content="{DynamicResource Readiness_Fix}" Command="{Binding ConnectWheelCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Readiness.NeedsAttention, FallbackValue=False}"/>
-                                    <Button Name="DownloadVJoyButton" Content="{DynamicResource Output_VJoyDownload}" Command="{Binding DownloadVJoyCommand}"/>
-                                </StackPanel>
-                                <TextBlock Name="VJoyAdministratorNotice" Text="{DynamicResource Output_VJoyFixConsentHint}" Classes="hub-secondary" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"/>
-                            </StackPanel>
-                            <StackPanel IsVisible="{Binding HasPendingVJoySetup}" Spacing="8">
-                                <Button Name="ResumePendingVJoyButton" Content="{DynamicResource Output_VJoyResume}" Command="{Binding ResumePendingVJoyCommand}" IsEnabled="{Binding !IsBusy}"/>
-                                <Button Name="CancelPendingVJoyButton" Content="{DynamicResource Output_VJoyCancelSetup}" Command="{Binding CancelPendingVJoyCommand}" IsEnabled="{Binding !IsBusy}"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <TextBlock Name="DiagnosticPreviewNote" Text="{DynamicResource Ui_PreviewDiagnosticsNote}" IsVisible="{ReflectionBinding $parent[Window].DataContext.IsPreviewMode, FallbackValue=False}" Classes="hub-secondary" FontSize="11" TextWrapping="Wrap"/>
-                        <ProgressBar Name="DiagnosticProgress" IsIndeterminate="True" IsVisible="{Binding IsCheckingDiagnostic}" Height="3"/>
-                        <!-- Status Display -->
-                        <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="6" Padding="12">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <!-- Indicator Dot -->
-                                <Border Grid.Column="0" Width="10" Height="10" CornerRadius="5" Background="{Binding DeviceDiagnosticSnapshot.IsAvailable, FallbackValue=False, Converter={StaticResource StatusBrushConv}}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                    <TextBlock Name="DiagnosticStatusText" Text="{Binding StatusMessage, FallbackValue='Ready to diagnose output device'}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
-                                    <TextBlock Name="DiagnosticSnapshotStatusText" Text="{Binding DeviceDiagnosticSnapshot.StatusText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsVisible="{Binding HasDiagnosticSnapshot}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <Border Grid.Column="2" IsVisible="{Binding IsCheckingDiagnostic}" Background="{DynamicResource CardStrokeColorDefaultBrush}" CornerRadius="4" Padding="8,4">
-                                    <TextBlock Text="{DynamicResource Ui_7b2ff0886f69}" FontSize="11" Foreground="#FBBF24" TextWrapping="Wrap"/>
-                                </Border>
-                            </Grid>
-                        </Border>
-                        <!-- Error Details if probe failed or unavailable -->
-                        <TextBlock Name="InputAccessAdvice" Text="{Binding InputAccessAdvice}" IsVisible="{Binding HasInputAccessIssue}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                        <Border Name="DiagnosticErrorCard" IsVisible="{Binding HasDiagnosticErrorDetails}" Background="#7F1D1D" BorderBrush="#DC2626" BorderThickness="1" CornerRadius="6" Padding="12,8">
-                            <StackPanel Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16"/>
-                                    <TextBlock Text="{DynamicResource Ui_ae7d3c5843fe}" FontWeight="SemiBold" FontSize="11.5" Foreground="#FECACA"/>
-                                </StackPanel>
-                                <TextBlock Name="DiagnosticErrorDetailsText" Text="{Binding DeviceDiagnosticSnapshot.ErrorDetails}" Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Border>
-                        <Expander x:CompileBindings="False" Name="LmuInputDiagnostics" DataContext="{ReflectionBinding $parent[Window].DataContext.AppSettings}" IsVisible="{Binding SupportsInputCompatibility}" Header="{DynamicResource InputFix_Title}" HorizontalAlignment="Stretch">
-                            <StackPanel Spacing="10">
-                                <TextBlock Text="{DynamicResource InputFix_Description}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                                <TextBlock Text="{Binding InputCompatibilityStatusText}" TextWrapping="Wrap"/>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Name="CheckInputCompatibilityButton" Content="{DynamicResource InputFix_Check}" Command="{Binding CheckInputCompatibilityCommand}" IsEnabled="{Binding !IsCheckingInputCompatibility}"/>
-                                    <Button Name="ApplyInputCompatibilityButton" Content="{DynamicResource InputFix_Apply}" Command="{Binding ApplyInputCompatibilityCommand}" IsEnabled="{Binding CanApplyInputCompatibility}"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </Expander>
-                        <!-- Recommended Actions List -->
-                        <StackPanel Name="DiagnosticActionsPanel" Spacing="6" IsVisible="{Binding HasDiagnosticActions}">
-                            <TextBlock Text="{DynamicResource Ui_b19457eeca75}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                            <ItemsControl Name="RecommendedActionsList" ItemsSource="{Binding DeviceDiagnosticSnapshot.RecommendedActions}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4" Padding="10,6" Margin="0,2">
-                                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                                <PathIcon Data="{StaticResource IconCircle}" Width="16" Height="16" Foreground="{DynamicResource SystemAccentColorBrush}"/>
-                                                <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+            <Panel IsVisible="{Binding Readiness.NeedsAttention, FallbackValue=False}">
+                <dashboard:DeviceReadinessNotice DataContext="{Binding Readiness}" />
             </Panel>
 
             <Panel Name="TopBannerExtraSlot" />
@@ -203,18 +118,80 @@
                         </Border>
                     </Grid>
 
-                    <!-- Primary Action Buttons Row -->
-                    <WrapPanel Name="HubActionsRow" Margin="0,4,0,0">
-                        <Button Name="CheckDiagnosticsButton" IsVisible="{Binding !IsDeviceSetupOpen}"
-                                Command="{ReflectionBinding $parent[Window].DataContext.OpenDeviceDiagnosticsCommand}"
-                                Padding="12,8" CornerRadius="6" Margin="0,0,10,8">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <PathIcon Data="{StaticResource IconSearch}" Width="16" Height="16" />
-                                <TextBlock Text="{DynamicResource Ui_OpenDeviceDiagnostics}" FontSize="12" TextWrapping="Wrap" />
+                    <!-- Primary Action Buttons Row (populated in PRO) -->
+                    <WrapPanel Name="HubActionsRow" IsVisible="False" Margin="0,2,0,0" />
+                    <Panel Name="HubCardFooterExtraSlot" IsVisible="False" />
+
+                    <Separator Background="{DynamicResource CardStrokeColorDefaultBrush}" Height="1" />
+
+                    <!-- Inline device diagnostics (always visible) -->
+                    <Border DataContext="{ReflectionBinding DeviceSetup}" x:DataType="outputVm:OutputViewModel" Name="DeviceDiagnosticsCard" Background="Transparent">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{DynamicResource Ui_a31428a467d6}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                                    <TextBlock Text="{DynamicResource Ui_b608e3dfff6e}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="accent" Name="CheckDiagnosticButton" Content="{DynamicResource Ui_e90fafd8ddef}" Command="{Binding CheckDiagnosticCommand}" IsEnabled="{Binding !IsCheckingDiagnostic}" Padding="12,6" CornerRadius="4" FontSize="11" VerticalAlignment="Top"/>
+                            </Grid>
+                            <StackPanel IsVisible="{Binding ShowVJoySettings}" Spacing="8">
+                                <StackPanel IsVisible="{Binding !Readiness.IsOutputReady}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Name="PrepareWheelButton" Content="{DynamicResource Readiness_Fix}" Command="{Binding ConnectWheelCommand}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Readiness.NeedsAttention, FallbackValue=False}"/>
+                                        <Button Name="DownloadVJoyButton" Content="{DynamicResource Output_VJoyDownload}" Command="{Binding DownloadVJoyCommand}"/>
+                                    </StackPanel>
+                                    <TextBlock Name="VJoyAdministratorNotice" Text="{DynamicResource Output_VJoyFixConsentHint}" Classes="hub-secondary" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <StackPanel IsVisible="{Binding HasPendingVJoySetup}" Spacing="8">
+                                    <Button Name="ResumePendingVJoyButton" Content="{DynamicResource Output_VJoyResume}" Command="{Binding ResumePendingVJoyCommand}" IsEnabled="{Binding !IsBusy}"/>
+                                    <Button Name="CancelPendingVJoyButton" Content="{DynamicResource Output_VJoyCancelSetup}" Command="{Binding CancelPendingVJoyCommand}" IsEnabled="{Binding !IsBusy}"/>
+                                </StackPanel>
                             </StackPanel>
-                        </Button>
-                    </WrapPanel>
-                    <Panel Name="HubCardFooterExtraSlot" />
+                            <TextBlock Name="DiagnosticPreviewNote" Text="{DynamicResource Ui_PreviewDiagnosticsNote}" IsVisible="{ReflectionBinding $parent[Window].DataContext.IsPreviewMode, FallbackValue=False}" Classes="hub-secondary" FontSize="11" TextWrapping="Wrap"/>
+                            <ProgressBar Name="DiagnosticProgress" IsIndeterminate="True" IsVisible="{Binding IsCheckingDiagnostic}" Height="3"/>
+                            <!-- Status Display -->
+                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="6" Padding="12,10">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <!-- Indicator Dot -->
+                                    <Border Grid.Column="0" Width="10" Height="10" CornerRadius="5" Background="{Binding DeviceDiagnosticSnapshot.IsAvailable, FallbackValue=False, Converter={StaticResource StatusBrushConv}}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Name="DiagnosticStatusText" Text="{Binding StatusMessage, FallbackValue='Ready to diagnose output device'}" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Name="DiagnosticSnapshotStatusText" Text="{Binding DeviceDiagnosticSnapshot.StatusText}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" IsVisible="{Binding HasDiagnosticSnapshot}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="2" IsVisible="{Binding IsCheckingDiagnostic}" Background="{DynamicResource CardStrokeColorDefaultBrush}" CornerRadius="4" Padding="8,4">
+                                        <TextBlock Text="{DynamicResource Ui_7b2ff0886f69}" FontSize="11" Foreground="#FBBF24" TextWrapping="Wrap"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <!-- Error Details if probe failed or unavailable -->
+                            <TextBlock Name="InputAccessAdvice" Text="{Binding InputAccessAdvice}" IsVisible="{Binding HasInputAccessIssue}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="11.5"/>
+                            <Border Name="DiagnosticErrorCard" IsVisible="{Binding HasDiagnosticErrorDetails}" Background="#7F1D1D" BorderBrush="#DC2626" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                                <StackPanel Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16"/>
+                                        <TextBlock Text="{DynamicResource Ui_ae7d3c5843fe}" FontWeight="SemiBold" FontSize="11.5" Foreground="#FECACA"/>
+                                    </StackPanel>
+                                    <TextBlock Name="DiagnosticErrorDetailsText" Text="{Binding DeviceDiagnosticSnapshot.ErrorDetails}" Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <!-- Recommended Actions List -->
+                            <StackPanel Name="DiagnosticActionsPanel" Spacing="6" IsVisible="{Binding HasDiagnosticActions}">
+                                <TextBlock Text="{DynamicResource Ui_b19457eeca75}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <ItemsControl Name="RecommendedActionsList" ItemsSource="{Binding DeviceDiagnosticSnapshot.RecommendedActions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="4" Padding="10,6" Margin="0,2">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <PathIcon Data="{StaticResource IconCircle}" Width="16" Height="16" Foreground="{DynamicResource SystemAccentColorBrush}"/>
+                                                    <TextBlock Text="{Binding}" FontSize="11" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
                 </StackPanel>
             </Border>

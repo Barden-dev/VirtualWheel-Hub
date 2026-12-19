@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using SimRacingHub.Models;
 
 namespace SimRacingHub.Core
 {
@@ -10,14 +11,17 @@ namespace SimRacingHub.Core
         public uint DeviceId { get; set; } = 1;
         public bool WheelCompatibility { get; set; }
 
-        public static VJoyRequirements ForProfile(int deviceId, bool wheelCompatibility) => new()
+        public static VJoyRequirements ForProfile(int deviceId, bool wheelCompatibility, OutputAxisMap? axisMap = null) => new()
         {
             DeviceId = (uint)Math.Clamp(deviceId, 1, 16),
             WheelCompatibility = wheelCompatibility,
             MinRequiredButtons = wheelCompatibility ? 128 : 2,
             RequiredAxes = wheelCompatibility
                 ? Enumerable.Range(0x30, 8).Select(value => (uint)value).ToList()
-                : new() { VJoyWrapper.HID_USAGE_X, VJoyWrapper.HID_USAGE_Y, VJoyWrapper.HID_USAGE_Z }
+                : axisMap.HasValue
+                    ? new[] { axisMap.Value.Steer, axisMap.Value.Gas, axisMap.Value.Brake }
+                        .Select(VJoyWrapper.ToHidUsage).Distinct().ToList()
+                    : new() { VJoyWrapper.HID_USAGE_X, VJoyWrapper.HID_USAGE_Y, VJoyWrapper.HID_USAGE_Z }
         };
         
         // Required HID axis usages

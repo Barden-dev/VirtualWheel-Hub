@@ -13,8 +13,19 @@ internal sealed class OutputConnection : IOutputFeeder
     private IOutputFeeder? _feeder;
     private OutputDeviceMode _mode = OutputDeviceMode.VJoy;
     private int _deviceId = 1;
+    private OutputAxisMap _axes = OutputAxisMap.Default;
 
     internal OutputConnection(IOutputFeederFactory factory, object sync) { _factory = factory; _sync = sync; }
+    public void ConfigureAxes(OutputAxisMap axes)
+    {
+        var normalized = axes.Normalized();
+        lock (_sync)
+        {
+            if (normalized == _axes) return;
+            _axes = normalized;
+            _feeder?.ConfigureAxes(_axes);
+        }
+    }
     internal int ResolveVJoyDeviceId(ResolvedProfile profile)
     {
         try { return _factory.ResolveVJoyDeviceId(profile); }
@@ -35,6 +46,7 @@ internal sealed class OutputConnection : IOutputFeeder
         _mode = mode;
         _deviceId = Math.Clamp(deviceId, 1, 16);
         _feeder = _factory.CreateFeeder(mode, _deviceId);
+        _feeder.ConfigureAxes(_axes);
     }
 
     internal bool PrepareForStart(OutputDeviceMode mode, int deviceId = 1)
@@ -132,6 +144,7 @@ internal sealed class OutputConnection : IOutputFeeder
             if (mode == OutputDeviceMode.VJoy && deviceId is < 1 or > 16) return new(0);
             if (_feeder != null) return _feeder.TestCapabilities;
             using var probe = _factory.CreateFeeder(mode, Math.Clamp(deviceId, 1, 16));
+            probe.ConfigureAxes(_axes);
             return probe.TestCapabilities;
         }
     }

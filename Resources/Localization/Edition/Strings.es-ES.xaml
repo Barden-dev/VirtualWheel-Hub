@@ -3,6 +3,10 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
   <sys:String x:Key="Ui_897c55421a11" xml:space="preserve">Respuesta del acelerador y del freno y sincronización de la prensa.</sys:String>
   <sys:String x:Key="InputFix_Title" xml:space="preserve">LMU: compatibilidad de entrada</sys:String>
+  <sys:String x:Key="InputFix_PageDescription" xml:space="preserve">Comprueba la configuración de compatibilidad de entrada del simulador.</sys:String>
+  <sys:String x:Key="InputFix_SelectGame" xml:space="preserve">Simulador a configurar</sys:String>
+  <sys:String x:Key="InputFix_NoSetupRequired" xml:space="preserve">No se requiere configuración de entrada.</sys:String>
+  <sys:String x:Key="InputFix_OtherGameDescription" xml:space="preserve">El mando virtual funciona sin modificar archivos del juego. Los datos en vivo del juego están disponibles en PRO.</sys:String>
   <sys:String x:Key="InputFix_Description" xml:space="preserve">Habilite el respaldo DirectInput para velocidades de entrada de hasta 1000 Hz. Cierra el juego antes de aplicar. Se realiza una copia de seguridad del archivo de configuración original.</sys:String>
   <sys:String x:Key="InputFix_NotChecked" xml:space="preserve">La configuración de entrada no ha sido verificada.</sys:String>
   <sys:String x:Key="InputFix_NotFound" xml:space="preserve">No se encontró el archivo de controles LMU.</sys:String>
@@ -36,7 +40,7 @@
   <sys:String x:Key="Offer_Front" xml:space="preserve">Eje delantero</sys:String>
   <sys:String x:Key="Offer_Rear" xml:space="preserve">Eje trasero</sys:String>
   <sys:String x:Key="Offer_Data" xml:space="preserve">Datos del juego en vivo</sys:String>
-  <sys:String x:Key="Offer_DataTab" xml:space="preserve">Conexión de juego · PRO</sys:String>
+  <sys:String x:Key="Offer_DataTab" xml:space="preserve">Conexión de juego</sys:String>
   <sys:String x:Key="Offer_DataInfo" xml:space="preserve">Los datos del juego permiten la selección automática de automóviles y asistentes de conducción compatibles.</sys:String>
   <sys:String x:Key="Offer_Prepare" xml:space="preserve">preparar el juego</sys:String>
   <sys:String x:Key="Offer_Menu" xml:space="preserve">Menús de juego</sys:String>

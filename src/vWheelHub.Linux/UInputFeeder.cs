@@ -15,10 +15,38 @@ namespace SimRacingHub.Linux
         private int _fd = -1;
         private bool _disposed;
         private OutputButtons _lastCustomButtons;
+        private OutputAxisMap _axes = OutputAxisMap.Default;
+        private bool _needsUnmappedCenter;
 
         public UInputFeeder(OutputDeviceMode mode = OutputDeviceMode.VJoy)
         {
             _mode = mode;
+        }
+
+        public static ushort ToLinuxAbsCode(VirtualOutputAxis axis) => axis switch
+        {
+            VirtualOutputAxis.X => LinuxNative.ABS_X,
+            VirtualOutputAxis.Y => LinuxNative.ABS_Y,
+            VirtualOutputAxis.Z => LinuxNative.ABS_RZ,      // preserves default Linux Brake axis
+            VirtualOutputAxis.Rx => LinuxNative.ABS_RX,
+            VirtualOutputAxis.Ry => LinuxNative.ABS_RY,
+            VirtualOutputAxis.Rz => LinuxNative.ABS_Z,      // preserves default Linux Clutch axis
+            VirtualOutputAxis.Slider0 => LinuxNative.ABS_THROTTLE,
+            VirtualOutputAxis.Slider1 => LinuxNative.ABS_RUDDER,
+            _ => LinuxNative.ABS_X
+        };
+
+        public void ConfigureAxes(OutputAxisMap axes)
+        {
+            lock (_lock)
+            {
+                var normalized = axes.Normalized();
+                if (normalized != _axes)
+                {
+                    _axes = normalized;
+                    _needsUnmappedCenter = true;
+                }
+            }
         }
 
         public string Name => _mode == OutputDeviceMode.Xbox360
@@ -118,7 +146,7 @@ namespace SimRacingHub.Linux
             int fd = _fd;
             if (fd < 0) return false;
 
-            Span<InputEvent> packetBuffer = stackalloc InputEvent[52];
+            Span<InputEvent> packetBuffer = stackalloc InputEvent[56];
             int count = 0;
 
             if (_mode == OutputDeviceMode.Xbox360)
@@ -143,10 +171,26 @@ namespace SimRacingHub.Linux
                 int mappedBrake = Math.Clamp(Math.Max(0, brake), 0, 32768);
                 int mappedClutch = Math.Clamp(Math.Max(0, clutch), 0, 32768);
 
-                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = LinuxNative.ABS_X, Value = mappedSteer };
-                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = LinuxNative.ABS_Y, Value = mappedGas };
-                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = LinuxNative.ABS_RZ, Value = mappedBrake };
-                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = LinuxNative.ABS_Z, Value = mappedClutch };
+                OutputAxisMap axes;
+                bool centerUnmapped;
+                lock (_lock)
+                {
+                    axes = _axes;
+                    centerUnmapped = _needsUnmappedCenter;
+                }
+
+                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = ToLinuxAbsCode(axes.Steer), Value = mappedSteer };
+                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = ToLinuxAbsCode(axes.Gas), Value = mappedGas };
+                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = ToLinuxAbsCode(axes.Brake), Value = mappedBrake };
+                packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = ToLinuxAbsCode(axes.Clutch), Value = mappedClutch };
+                if (centerUnmapped)
+                {
+                    foreach (var axis in OutputAxisMap.AllAxes)
+                    {
+                        if (!axes.Contains(axis))
+                            packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_ABS, Code = ToLinuxAbsCode(axis), Value = 16384 };
+                    }
+                }
                 packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_KEY, Code = LinuxNative.BTN_GEAR_DOWN, Value = shiftDown ? 1 : 0 };
                 packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_KEY, Code = LinuxNative.BTN_GEAR_UP, Value = shiftUp ? 1 : 0 };
                 packetBuffer[count++] = new InputEvent { Type = LinuxNative.EV_SYN, Code = LinuxNative.SYN_REPORT, Value = 0 };
@@ -186,6 +230,10 @@ namespace SimRacingHub.Linux
                 }
             }
 
+            if (_mode != OutputDeviceMode.Xbox360)
+            {
+                lock (_lock) _needsUnmappedCenter = false;
+            }
             _lastCustomButtons = nextButtons;
             ConsecutiveFailures = 0;
             return true;
@@ -203,11 +251,19 @@ namespace SimRacingHub.Linux
             LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_Y);
             LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_RZ);
             LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_Z);
+            LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_RX);
+            LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_RY);
+            LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_THROTTLE);
+            LinuxNative.Ioctl(fd, LinuxNative.UI_SET_ABSBIT, LinuxNative.ABS_RUDDER);
 
             SetupAbsAxis(fd, LinuxNative.ABS_X, 0, 32768, 0, 0);
             SetupAbsAxis(fd, LinuxNative.ABS_Y, 0, 32768, 0, 0);
             SetupAbsAxis(fd, LinuxNative.ABS_RZ, 0, 32768, 0, 0);
             SetupAbsAxis(fd, LinuxNative.ABS_Z, 0, 32768, 0, 0);
+            SetupAbsAxis(fd, LinuxNative.ABS_RX, 0, 32768, 0, 0);
+            SetupAbsAxis(fd, LinuxNative.ABS_RY, 0, 32768, 0, 0);
+            SetupAbsAxis(fd, LinuxNative.ABS_THROTTLE, 0, 32768, 0, 0);
+            SetupAbsAxis(fd, LinuxNative.ABS_RUDDER, 0, 32768, 0, 0);
 
             var setup = new UInputSetup
             {

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:shell="clr-namespace:SimRacingHub.Application.Features.Shell;assembly=vWheelHub.Application"
+             xmlns:appVm="clr-namespace:SimRacingHub.Application.Features.AppSettings;assembly=vWheelHub.Application"
              xmlns:controls="clr-namespace:SimRacingHub.Avalonia.Controls"
              xmlns:conv="clr-namespace:SimRacingHub.Avalonia.Converters"
              x:Class="SimRacingHub.Avalonia.MainWindowEditionSlots"
@@ -52,13 +53,40 @@
                 </ScrollViewer>
             </Panel>
             <Panel IsVisible="{Binding CurrentPageId, Converter={StaticResource PageEquals}, ConverterParameter={x:Static shell:PageId.GameDataPreview}}">
-                <ScrollViewer Classes="hub-scroll" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="16" Margin="0,0,16,24">
+                <ScrollViewer Classes="hub-scroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="18" Margin="0,0,16,24">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="{DynamicResource Offer_DataTab}" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource InputFix_PageDescription}" Classes="hub-secondary" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Panel DataContext="{Binding AppSettings}">
+                            <Border x:DataType="appVm:AppSettingsViewModel" Name="LmuInputDiagnostics" IsVisible="{Binding SupportsInputCompatibility}" Classes="hub-card" Padding="20">
+                                <StackPanel Spacing="16">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="{DynamicResource InputFix_SelectGame}" FontWeight="SemiBold"/>
+                                        <ComboBox Name="InputCompatibilityGameSelector" ItemsSource="{Binding InputCompatibilityGames}" SelectedItem="{Binding SelectedInputCompatibilityGame, Mode=TwoWay}" MinWidth="260"/>
+                                    </StackPanel>
+                                    <Border Background="{DynamicResource LayerFillColorDefaultBrush}" CornerRadius="4" Padding="14">
+                                        <Grid ColumnDefinitions="28,*">
+                                            <PathIcon Data="{StaticResource IconInfo}" Width="18" Height="18" VerticalAlignment="Top" Margin="0,2,0,0"/>
+                                            <StackPanel Grid.Column="1" Spacing="5">
+                                                <TextBlock Name="InputCompatibilityStatusText" Text="{Binding InputCompatibilityStatusText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                <TextBlock Name="InputCompatibilityDescriptionText" Text="{Binding InputCompatibilityDescriptionText}" Classes="hub-secondary" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Name="CheckInputCompatibilityButton" Content="{DynamicResource InputFix_Check}" Command="{Binding CheckInputCompatibilityCommand}" IsEnabled="{Binding !IsCheckingInputCompatibility}"/>
+                                        <Button Name="ApplyInputCompatibilityButton" Classes="accent" Content="{DynamicResource InputFix_Apply}" Command="{Binding ApplyInputCompatibilityCommand}" IsEnabled="{Binding CanApplyInputCompatibility}"/>
+                                    </StackPanel>
+                                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsCheckingInputCompatibility}" Height="3"/>
+                                </StackPanel>
+                            </Border>
+                        </Panel>
                         <controls:FeaturePreview Name="DataOffer" Heading="{DynamicResource Offer_Data}" Summary="{DynamicResource Offer_DataInfo}">
                             <controls:FeaturePreview.Sample>
                                 <StackPanel Spacing="10">
                                     <TextBox Text="—" IsReadOnly="True"/>
-                                    <Button Content="{DynamicResource Offer_Prepare}"/>
                                 </StackPanel>
                             </controls:FeaturePreview.Sample>
                         </controls:FeaturePreview>

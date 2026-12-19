@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
   <sys:String x:Key="Ui_897c55421a11" xml:space="preserve">Отклик газа и тормоза и время нажатия.</sys:String>
   <sys:String x:Key="InputFix_Title" xml:space="preserve">LMU — совместимость ввода</sys:String>
+  <sys:String x:Key="InputFix_PageDescription" xml:space="preserve">Проверка настроек совместимости ввода для симуляторов.</sys:String>
+  <sys:String x:Key="InputFix_SelectGame" xml:space="preserve">Настройка симулятора</sys:String>
+  <sys:String x:Key="InputFix_NoSetupRequired" xml:space="preserve">Настройка ввода не требуется.</sys:String>
+  <sys:String x:Key="InputFix_OtherGameDescription" xml:space="preserve">Виртуальный контроллер работает без изменения файлов игры. Живые данные игры доступны в PRO.</sys:String>
   <sys:String x:Key="InputFix_Description" xml:space="preserve">Режим DirectInput Fallback для ввода с частотой до 1000 Гц. Перед изменением закройте игру. Исходный файл настроек сохраняется.</sys:String>
   <sys:String x:Key="InputFix_NotChecked" xml:space="preserve">Настройки ввода ещё не проверены.</sys:String>
   <sys:String x:Key="InputFix_NotFound" xml:space="preserve">Файл управления LMU не найден.</sys:String>
@@ -34,7 +38,7 @@
   <sys:String x:Key="Offer_Front">Передняя ось</sys:String>
   <sys:String x:Key="Offer_Rear">Задняя ось</sys:String>
   <sys:String x:Key="Offer_Data">Данные игры</sys:String>
-  <sys:String x:Key="Offer_DataTab">Подключение игр · PRO</sys:String>
+  <sys:String x:Key="Offer_DataTab">Подключение игр</sys:String>
   <sys:String x:Key="Offer_DataInfo">Данные игры позволяют автоматически выбирать машину и использовать доступные помощники.</sys:String>
   <sys:String x:Key="Offer_Prepare">Подготовить игру</sys:String>
   <sys:String x:Key="Offer_Menu">Меню игры</sys:String>

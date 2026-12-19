@@ -782,6 +782,7 @@ Enge Spiele und Feeder. Möglicherweise sind Administratorrechte und ein Treiber
   <sys:String x:Key="Output_ButtonsKey" xml:space="preserve">Schlüssel</sys:String>
   <sys:String x:Key="Output_ButtonsNumber" xml:space="preserve">Knopf</sys:String>
   <sys:String x:Key="Output_Axis" xml:space="preserve">Achse</sys:String>
+  <sys:String x:Key="Output_Channel" xml:space="preserve">Kanal</sys:String>
   <sys:String x:Key="Output_Invert" xml:space="preserve">Invertieren</sys:String>
   <sys:String x:Key="OutputTest_NoProfileButtons" xml:space="preserve">Fügen Sie in „Tastenkombinationen“ eine virtuelle Schaltfläche hinzu und wählen Sie sie dann hier aus.</sys:String>
   <sys:String x:Key="Output_ButtonsKeyConflict" xml:space="preserve">Nicht angewendet: {0} ist bereits einer anderen Aktion zugewiesen. Wählen Sie einen anderen Schlüssel.</sys:String>
@@ -841,6 +842,10 @@ Enge Spiele und Feeder. Möglicherweise sind Administratorrechte und ein Treiber
   <sys:String x:Key="ProfileSetting_ClutchDecay">Kupplung-Lösedauer</sys:String>
   <sys:String x:Key="ProfileSetting_ClutchGamma">Kupplungs-Gamma</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMin">Kupplungsausgang Minimum</sys:String>
+  <sys:String x:Key="ProfileSetting_OutSteerAxis">Lenkung-Ausgangskanal</sys:String>
+  <sys:String x:Key="ProfileSetting_OutGasAxis">Gas-Ausgangskanal</sys:String>
+  <sys:String x:Key="ProfileSetting_OutBrakeAxis">Brems-Ausgangskanal</sys:String>
+  <sys:String x:Key="ProfileSetting_OutClutchAxis">Kupplungs-Ausgangskanal</sys:String>
   <sys:String x:Key="ProfileSetting_OutClutchMax">Kupplungsausgang Maximum</sys:String>
   <sys:String x:Key="ProfileSetting_InvertClutch">Kupplung invertieren</sys:String>
   <sys:String x:Key="ProfileSetting_KeyClutch1">Kupplung · Taste 1</sys:String>

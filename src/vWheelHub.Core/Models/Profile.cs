@@ -408,6 +408,15 @@ public partial class Profile : ObservableObject
     [ObservableProperty] private bool? _vJoyWheelCompatibility;
     [ObservableProperty] private bool? _useHubVJoyDevice;
 
+    // VJoy Output Axes
+    [ObservableProperty] private VirtualOutputAxis? _outSteerAxis;
+
+    [ObservableProperty] private VirtualOutputAxis? _outGasAxis;
+
+    [ObservableProperty] private VirtualOutputAxis? _outBrakeAxis;
+
+    [ObservableProperty] private VirtualOutputAxis? _outClutchAxis;
+
     // VJoy Output Limits
     [ObservableProperty] private int? _outSteerMin;
 

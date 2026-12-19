@@ -3,17 +3,17 @@
              x:Class="SimRacingHub.Avalonia.Views.InputDevices.InputDevicesView" x:CompileBindings="False"
              Foreground="{DynamicResource TextFillColorPrimaryBrush}">
   <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="0,0,16,0">
-    <StackPanel Spacing="6">
+    <StackPanel Spacing="4">
       <TextBlock Text="{DynamicResource InputDevices_Title}" FontSize="24" FontWeight="SemiBold" IsVisible="False"/>
-      <TextBlock IsVisible="{Binding !AutomaticInput}" Text="{DynamicResource InputDevices_StopHint}" TextWrapping="Wrap" Classes="hub-secondary"/>
+      <TextBlock IsVisible="{Binding !AutomaticInput}" Text="{DynamicResource InputDevices_StopHint}" FontSize="12" TextWrapping="Wrap" Classes="hub-secondary"/>
     </StackPanel>
     <ScrollViewer Grid.Row="1" Classes="hub-scroll" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Spacing="14" Margin="0,0,0,24">
-      <Border Name="AutomaticInputCard" Classes="hub-card" Padding="18" IsVisible="{Binding SupportsAutomaticInput}">
+      <Border Name="AutomaticInputCard" Classes="hub-card" Padding="16,14" IsVisible="{Binding SupportsAutomaticInput}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-          <StackPanel Spacing="6" VerticalAlignment="Center">
-            <TextBlock Text="{DynamicResource InputDevices_Automatic}" FontSize="17" FontWeight="SemiBold"/>
-            <TextBlock Text="{DynamicResource InputDevices_AutomaticHint}" Classes="hub-secondary" TextWrapping="Wrap"/>
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{DynamicResource InputDevices_Automatic}" FontSize="14" FontWeight="SemiBold"/>
+            <TextBlock Text="{DynamicResource InputDevices_AutomaticHint}" FontSize="12" Classes="hub-secondary" TextWrapping="Wrap"/>
           </StackPanel>
           <ToggleSwitch Name="AutomaticInputSwitch" Grid.Column="1" IsChecked="{Binding AutomaticInput, Mode=TwoWay}" IsEnabled="{Binding !IsBusy}" VerticalAlignment="Center"
                         AutomationProperties.Name="{DynamicResource InputDevices_Automatic}"/>
@@ -26,9 +26,9 @@
         <Button Name="StopCheckingButton" Content="{DynamicResource InputDevices_StopCheck}" Command="{Binding CancelCheckingCommand}" IsVisible="{Binding ShowStop}" IsEnabled="{Binding CanRefresh}" Margin="0,0,8,8"/>
       </WrapPanel>
       <TextBlock Name="InputDevicesStatusText" Text="{Binding StatusText}" IsVisible="{Binding ShowStatus}" TextWrapping="Wrap"/>
-      <Border Classes="hub-card" Padding="18" IsVisible="{Binding !AutomaticInput}">
+      <Border Classes="hub-card" Padding="16" IsVisible="{Binding !AutomaticInput}">
         <StackPanel Spacing="10">
-          <TextBlock Text="{DynamicResource InputDevices_Mouse}" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="{DynamicResource InputDevices_Mouse}" FontSize="14" FontWeight="SemiBold"/>
           <ComboBox Name="MouseDeviceBox" ItemsSource="{Binding Mice}" SelectedItem="{Binding SelectedMouse, Mode=TwoWay}" IsEnabled="{Binding CanSelectDevices}" HorizontalAlignment="Stretch" PlaceholderText="{DynamicResource InputDevices_Select}">
             <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:InputDeviceOption">
               <StackPanel Spacing="3"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
@@ -39,9 +39,9 @@
           <Button Name="IdentifyMouseButton" Content="{Binding IdentifyMouseText}" Command="{Binding IdentifyMouseCommand}" IsEnabled="{Binding CanIdentifyMouse}" HorizontalAlignment="Left"/>
         </StackPanel>
       </Border>
-      <Border Classes="hub-card" Padding="18" IsVisible="{Binding !AutomaticInput}">
+      <Border Classes="hub-card" Padding="16" IsVisible="{Binding !AutomaticInput}">
         <StackPanel Spacing="10">
-          <TextBlock Text="{DynamicResource InputDevices_Keyboard}" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="{DynamicResource InputDevices_Keyboard}" FontSize="14" FontWeight="SemiBold"/>
           <ComboBox Name="KeyboardDeviceBox" ItemsSource="{Binding Keyboards}" SelectedItem="{Binding SelectedKeyboard, Mode=TwoWay}" IsEnabled="{Binding CanSelectDevices}" HorizontalAlignment="Stretch" PlaceholderText="{DynamicResource InputDevices_Select}">
             <ComboBox.ItemTemplate><DataTemplate x:DataType="contracts:InputDeviceOption">
               <StackPanel Spacing="3"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>

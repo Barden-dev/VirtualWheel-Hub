@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime">
   <sys:String x:Key="Ui_897c55421a11" xml:space="preserve">Throttle and brake response and press timing.</sys:String>
   <sys:String x:Key="InputFix_Title" xml:space="preserve">LMU — input compatibility</sys:String>
+  <sys:String x:Key="InputFix_PageDescription" xml:space="preserve">Check simulator input compatibility settings.</sys:String>
+  <sys:String x:Key="InputFix_SelectGame" xml:space="preserve">Simulator to configure</sys:String>
+  <sys:String x:Key="InputFix_NoSetupRequired" xml:space="preserve">No input setup required.</sys:String>
+  <sys:String x:Key="InputFix_OtherGameDescription" xml:space="preserve">Standard virtual controller input works without changing game files. Live game data is available in PRO.</sys:String>
   <sys:String x:Key="InputFix_Description" xml:space="preserve">Enable DirectInput Fallback for input rates up to 1000 Hz. Close the game before applying. The original settings file is backed up.</sys:String>
   <sys:String x:Key="InputFix_NotChecked" xml:space="preserve">Input settings have not been checked.</sys:String>
   <sys:String x:Key="InputFix_NotFound" xml:space="preserve">LMU controls file was not found.</sys:String>
@@ -34,7 +38,7 @@
   <sys:String x:Key="Offer_Front">Front axle</sys:String>
   <sys:String x:Key="Offer_Rear">Rear axle</sys:String>
   <sys:String x:Key="Offer_Data">Live game data</sys:String>
-  <sys:String x:Key="Offer_DataTab">Game connection · PRO</sys:String>
+  <sys:String x:Key="Offer_DataTab">Game connection</sys:String>
   <sys:String x:Key="Offer_DataInfo">Game data enables automatic car selection and supported driving assistants.</sys:String>
   <sys:String x:Key="Offer_Prepare">Prepare game</sys:String>
   <sys:String x:Key="Offer_Menu">Game menus</sys:String>

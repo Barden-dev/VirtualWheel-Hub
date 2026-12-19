@@ -73,6 +73,7 @@ public partial class ProfilesViewModel
     private string FormatSetting(string property, object? value)
     {
         var culture = CultureInfo.GetCultureInfo(_localizationManager.CurrentCultureCode);
+        if (value is VirtualOutputAxis axis) return OutputAxisMap.FormatLabel(axis);
         if (value is bool flag) return _localizationManager.GetString(flag ? "Summary_Enabled" : "Summary_Disabled");
         if (value is ShifterGearSlot[] slots)
             return slots.Length == 0

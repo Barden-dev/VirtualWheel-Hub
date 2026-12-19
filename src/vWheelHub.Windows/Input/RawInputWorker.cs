@@ -77,9 +77,9 @@ namespace SimRacingHub.Input
                 {
                     Name = "RawInput_HighPriority_Thread",
                     IsBackground = true,
-                    // Keep the message pump responsive without starving the
-                    // dedicated steering/output loops.
-                    Priority = ThreadPriority.Normal
+                    // Stay responsive when foreground games saturate CPU in large races
+                    // without using Highest/TimeCritical priority.
+                    Priority = ThreadPriority.AboveNormal
                 };
 
                 _workerThread.SetApartmentState(ApartmentState.STA);

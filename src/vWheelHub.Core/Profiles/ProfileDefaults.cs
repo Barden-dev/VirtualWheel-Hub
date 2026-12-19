@@ -54,6 +54,11 @@ public static partial class ProfileDefaults
         {
             return CreateForzaHorizonDefault(name);
         }
+        if (string.Equals(name, "Automobilista 2", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(name, "AMS2", StringComparison.OrdinalIgnoreCase))
+        {
+            return CreateAms2Default(name);
+        }
 
         return CreateBaseDefault(name);
     }
@@ -138,6 +143,17 @@ public static partial class ProfileDefaults
         p.OutputMode = OutputDeviceMode.VJoy;
         p.VJoyWheelCompatibility = true;
         p.MouseSensitivity = 4.0;
+        return p;
+    }
+
+    public static Profile CreateAms2Default(string name = "Automobilista 2")
+    {
+        var p = CreateBaseDefault(name);
+        var axes = OutputAxisMap.Ams2Default;
+        p.OutSteerAxis = axes.Steer;
+        p.OutGasAxis = axes.Gas;
+        p.OutBrakeAxis = axes.Brake;
+        p.OutClutchAxis = axes.Clutch;
         return p;
     }
 

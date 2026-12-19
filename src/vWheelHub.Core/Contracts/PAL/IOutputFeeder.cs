@@ -1,4 +1,5 @@
 using System;
+using SimRacingHub.Models;
 
 namespace SimRacingHub.Core
 {
@@ -11,6 +12,7 @@ namespace SimRacingHub.Core
         bool Acquire();
         void Release();
         bool TryReacquire();
+        void ConfigureAxes(OutputAxisMap axes) { }
         bool UpdateAxesAndButtons(int steer, int gas, int brake, bool shiftDown, bool shiftUp);
         bool UpdateReport(OutputReport report) => report.Buttons.High == 0 && (report.Buttons.Low & ~3UL) == 0 &&
             UpdateAxesAndButtons(report.Steer, report.Gas, report.Brake, report.Buttons.IsDown(1), report.Buttons.IsDown(2));

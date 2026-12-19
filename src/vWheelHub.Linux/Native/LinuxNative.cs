@@ -141,6 +141,8 @@ namespace SimRacingHub.Linux.Native
         public const ushort ABS_RX = 0x03;
         public const ushort ABS_RY = 0x04;
         public const ushort ABS_RZ = 0x05;
+        public const ushort ABS_THROTTLE = 0x06;
+        public const ushort ABS_RUDDER = 0x07;
 
         // Bus types
         public const ushort BUS_USB = 0x03;

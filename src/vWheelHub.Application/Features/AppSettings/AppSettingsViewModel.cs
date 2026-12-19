@@ -350,6 +350,7 @@ namespace SimRacingHub.Application.Features.AppSettings
                 OnPropertyChanged(nameof(CurrentLanguage));
                 OnPropertyChanged(nameof(SelectedLanguageInfo));
                 OnPropertyChanged(nameof(InputCompatibilityStatusText));
+                OnPropertyChanged(nameof(InputCompatibilityDescriptionText));
                 OnLanguageChangedExtensions();
             }
 
@@ -477,25 +478,73 @@ namespace SimRacingHub.Application.Features.AppSettings
 
         #region Input Compatibility
 
+        public IReadOnlyList<string> InputCompatibilityGames { get; } = new[]
+        {
+            "LMU",
+            "Assetto Corsa",
+            "Assetto Corsa Competizione",
+            "Assetto Corsa Evo",
+            "Automobilista 2",
+            "BeamNG.drive",
+            "WRC Generations",
+            "Forza Motorsport",
+            "iRacing"
+        };
+
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(InputCompatibilityStatusText))]
+        [NotifyPropertyChangedFor(nameof(InputCompatibilityDescriptionText))]
+        [NotifyPropertyChangedFor(nameof(CanApplyInputCompatibility))]
+        private string _selectedInputCompatibilityGame = "LMU";
+
+        partial void OnSelectedInputCompatibilityGameChanged(string value)
+        {
+            _inputStatus = null;
+            _inputFailed = false;
+            _hasCheckedInputCompatibility = false;
+            OnPropertyChanged(nameof(InputCompatibilityStatusText));
+            OnPropertyChanged(nameof(InputCompatibilityDescriptionText));
+            OnPropertyChanged(nameof(CanApplyInputCompatibility));
+        }
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(InputCompatibilityStatusText))]
+        [NotifyPropertyChangedFor(nameof(InputCompatibilityDescriptionText))]
         [NotifyPropertyChangedFor(nameof(CanApplyInputCompatibility))]
         private bool _isCheckingInputCompatibility;
         private InputCompatibilityStatus? _inputStatus;
         private bool _inputFailed;
+        private bool _hasCheckedInputCompatibility;
+
+        private bool IsLmuInputSelected => string.Equals(SelectedInputCompatibilityGame?.Trim(), "LMU", StringComparison.OrdinalIgnoreCase);
 
         public bool SupportsInputCompatibility => _inputCompatibility != null && _platformCapabilities.SupportsWindowsDriverTools;
-        public bool CanApplyInputCompatibility => SupportsInputCompatibility && !IsCheckingInputCompatibility && _inputStatus is { IsAvailable: true, IsApplied: false };
-        public string InputCompatibilityStatusText => _localizationManager.GetString(_inputFailed ? "InputFix_Failed"
-            : _inputStatus == null ? "InputFix_NotChecked" : !_inputStatus.IsAvailable ? "InputFix_NotFound"
-            : _inputStatus.IsApplied ? "InputFix_Applied" : "InputFix_Ready");
+        public bool CanApplyInputCompatibility => SupportsInputCompatibility && IsLmuInputSelected && !IsCheckingInputCompatibility && _inputStatus is { IsAvailable: true, IsApplied: false };
+        public string InputCompatibilityStatusText => !IsLmuInputSelected
+            ? _localizationManager.GetString(_hasCheckedInputCompatibility ? "InputFix_NoSetupRequired" : "InputFix_NotChecked")
+            : _localizationManager.GetString(_inputFailed ? "InputFix_Failed"
+                : _inputStatus == null ? "InputFix_NotChecked" : !_inputStatus.IsAvailable ? "InputFix_NotFound"
+                : _inputStatus.IsApplied ? "InputFix_Applied" : "InputFix_Ready");
+
+        public string InputCompatibilityDescriptionText => _localizationManager.GetString(
+            IsLmuInputSelected ? "InputFix_Description" : "InputFix_OtherGameDescription");
 
         [RelayCommand]
         public async Task CheckInputCompatibilityAsync()
         {
-            if (_inputCompatibility == null || IsCheckingInputCompatibility) return;
+            if (IsCheckingInputCompatibility) return;
+            if (!IsLmuInputSelected)
+            {
+                _hasCheckedInputCompatibility = true;
+                _inputStatus = null;
+                _inputFailed = false;
+                OnPropertyChanged(nameof(InputCompatibilityStatusText));
+                OnPropertyChanged(nameof(CanApplyInputCompatibility));
+                return;
+            }
+            if (_inputCompatibility == null) return;
             IsCheckingInputCompatibility = true;
-            try { _inputStatus = await _inputCompatibility.CheckAsync(); _inputFailed = false; }
+            try { _inputStatus = await _inputCompatibility.CheckAsync(); _inputFailed = false; _hasCheckedInputCompatibility = true; }
             catch (Exception error) { _inputFailed = true; AppLogger.Instance.LogError("Input compatibility check failed", error); }
             finally
             {
